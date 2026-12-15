@@ -234,8 +234,8 @@
         <div class="grid">
           <label class="f">তারিখ<input type="date" id="cDate" /></label>
           <label class="f">গ্রাহকের নাম<input type="text" id="cName" placeholder="নাম" autocomplete="off" /></label>
-          <label class="f">পাঠাতে বলেছেন (রিয়াল)<input type="text" inputmode="decimal" id="cRiyal" placeholder="রিয়াল" autocomplete="off" /></label>
-          <label class="f">আমাকে দিয়েছেন (রিয়াল)<input type="text" inputmode="decimal" id="cReceived" placeholder="সম্পূর্ণ" autocomplete="off" /></label>
+          <label class="f">পাঠাবেন (রিয়াল)<input type="text" inputmode="decimal" id="cRiyal" placeholder="রিয়াল" autocomplete="off" /></label>
+          <label class="f">পেয়েছি (রিয়াল)<input type="text" inputmode="decimal" id="cReceived" placeholder="না পেলে ০" autocomplete="off" /></label>
           <label class="f">রেট (৳)<input type="text" inputmode="decimal" id="cRate" placeholder="রেট" autocomplete="off" /></label>
           <label class="f">টাকার পরিমাণ (৳)<input type="text" inputmode="decimal" id="cTaka" placeholder="টাকা" autocomplete="off" /></label>
           <label class="f full">মন্তব্য<input type="text" id="cNote" placeholder="মন্তব্য" autocomplete="off" /></label>
@@ -686,7 +686,7 @@
     var box=$("cPreview");
     if(!(r>0)||!(t>0)){ box.className="preview"; box.innerHTML=""; return; }
     var html=fmt(r)+" রিয়াল × রেট "+fmtRate(rate)+" = <b>"+fmtTaka(t)+"</b>";
-    if(rec>0&&rec<r) html+="<br>আমাকে দিয়েছেন "+fmt(rec)+" রিয়াল · <span class='p-bad'>বাকি থাকবে "+fmt(r-rec)+" রিয়াল</span>";
+    if(rec>=0&&rec<r) html+="<br>পেয়েছি "+fmt(rec)+" রিয়াল · <span class='p-bad'>বাকি থাকবে "+fmt(r-rec)+" রিয়াল</span>";
     else if(rec>=r) html+="<br><span class='p-good'>বাকি শেষ ✅</span>";
     box.innerHTML=html; box.className="preview show";
   }
@@ -698,7 +698,7 @@
         t=parseNum($("cTaka").value),rec=parseNum($("cReceived").value);
     if(!(r>0)||!(t>0)){ toast("রিয়াল ও টাকার পরিমাণ লিখুন"); return; }
     if(!(rate>0)) rate=t/r;
-    if(!(rec>0)) rec=r;
+    if($("cReceived").value.trim()==="") rec=r; else if(!(rec>=0)) rec=0;
     var m=monthData(monthKey());
     var old=cEditId?m.customers.filter(function(x){return x.id===cEditId;})[0]:null;
     var entry={id:cEditId||uid(),date:$("cDate").value||defaultDate(),name:$("cName").value.trim(),
