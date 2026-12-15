@@ -921,7 +921,7 @@
       '<div class="mini"><div class="lbl">মোট রিয়াল পেয়েছি</div><div class="val mint">'+fmt(c.received)+'</div><div class="sub">রিয়াল</div></div>'+
       '<div class="mini"><div class="lbl">মোট বাকি</div><div class="val '+(c.baki>0?"peach":"mint")+'">'+fmt(c.baki)+'</div><div class="sub">রিয়াল</div></div>'+
       '<div class="mini"><div class="lbl">মোট টাকা পাঠিয়েছি</div><div class="val sky">'+fmtTaka(c.paid)+'</div></div>'+
-      '<div class="mini"><div class="lbl">নিজের অ্যাকাউন্টে অবশিষ্ট</div><div class="val '+(c.profit<0?"peach":"mint")+'">'+fmtTaka(c.profit)+'</div></div>';
+      '<div class="mini"><div class="lbl">নিজের অ্যাকাউন্টে অবশিষ্ট</div><div class="val '+(c.profit<0?"peach":"mint")+'">'+fmtTaka(c.profit)+'</div><div class="sub">জমা '+fmtTaka(c.ownReceived)+' − দিয়েছি '+fmtTaka(c.paid)+'</div></div>';
     $("cTotal").textContent=fmtTaka(c.paid);
 
     var oHtml="";
