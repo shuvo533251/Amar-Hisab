@@ -570,7 +570,7 @@
     return c;
   }
   function takaBalanceAt(accountId,uptoKey,inclusive){
-    var a=T.accounts.filter(function(x){return x.id===accountId;})[0];
+    var a=T.accounts.filter(function(x){return String(x.id)===String(accountId);})[0];
     var bal=a?num(a.start):0;
     T.entries.forEach(function(e){
       if(e.accountId!==accountId) return;
@@ -700,11 +700,11 @@
     if(!(rate>0)) rate=t/r;
     if($("cReceived").value.trim()==="") rec=r; else if(!(rec>=0)) rec=0;
     var m=monthData(monthKey());
-    var old=cEditId?m.customers.filter(function(x){return x.id===cEditId;})[0]:null;
+    var old=cEditId?m.customers.filter(function(x){return String(x.id)===String(cEditId);})[0]:null;
     var entry={id:cEditId||uid(),date:$("cDate").value||defaultDate(),name:$("cName").value.trim(),
       riyal:r,received:rec,payments:(old&&old.payments)||[],rate:rate,taka:t,
       actual:t,note:$("cNote").value.trim()};
-    if(cEditId) m.customers=m.customers.map(function(x){return x.id===cEditId?entry:x;});
+    if(cEditId) m.customers=m.customers.map(function(x){return String(x.id)===String(cEditId)?entry:x;});
     else m.customers.unshift(entry);
     R.lastRate=rate;
     var wasEdit=!!cEditId;
@@ -747,7 +747,7 @@
     var entry={id:oEditId||uid(),date:$("oDate").value||defaultDate(),
       riyal:r,rate:rate,taka:t,pct:pct,note:$("oNote").value.trim()};
     var m=monthData(monthKey());
-    if(oEditId) m.own=m.own.map(function(x){return x.id===oEditId?entry:x;});
+    if(oEditId) m.own=m.own.map(function(x){return String(x.id)===String(oEditId)?entry:x;});
     else m.own.unshift(entry);
     R.lastRate=rate;
     var wasEdit=!!oEditId;
@@ -777,10 +777,10 @@
       desc:$("sDesc").value.trim(),amount:amt,currency:$("sCurrency").value};
     var m=monthData(monthKey());
     if(sEditId&&sEditKind&&sEditKind!==kind){
-      m[sEditKind]=m[sEditKind].filter(function(x){return x.id!==sEditId;});
+      m[sEditKind]=m[sEditKind].filter(function(x){return String(x.id)!==String(sEditId);});
       m[kind].unshift(entry);
     }else if(sEditId){
-      m[kind]=m[kind].map(function(x){return x.id===sEditId?entry:x;});
+      m[kind]=m[kind].map(function(x){return String(x.id)===String(sEditId)?entry:x;});
     }else m[kind].unshift(entry);
     var wasEdit=!!sEditId;
     saveR(); resetSalaryForm(); render();
@@ -804,11 +804,11 @@
     e.preventDefault();
     var r=parseNum($("jRiyal").value);
     if(!(r>0)){ toast("জমার পরিমাণ লিখুন"); return; }
-    var old=jEditId?jomaList().filter(function(x){return x.id===jEditId;})[0]:null;
+    var old=jEditId?jomaList().filter(function(x){return String(x.id)===String(jEditId);})[0]:null;
     var entry={id:jEditId||uid(),date:$("jDate").value||defaultDate(),
       name:$("jName").value.trim(),riyal:r,note:$("jNote").value.trim(),
       returns:old?(old.returns||[]):[]};
-    if(jEditId) R.joma=jomaList().map(function(x){return x.id===jEditId?entry:x;});
+    if(jEditId) R.joma=jomaList().map(function(x){return String(x.id)===String(jEditId)?entry:x;});
     else jomaList().unshift(entry);
     var wasEdit=!!jEditId;
     saveR(); resetJomaForm(); render();
@@ -869,7 +869,7 @@
     saveT(); render(); toast("ধার যোগ হয়েছে");
   });
   function accountName(id){
-    var a=T.accounts.filter(function(x){return x.id===id;})[0];
+    var a=T.accounts.filter(function(x){return String(x.id)===String(id);})[0];
     return a?a.name:"মুছে ফেলা অ্যাকাউন্ট";
   }
 
@@ -1060,12 +1060,12 @@
     var m=monthData(monthKey());
     var list=kind==="baki"?R.baki:kind==="joma"?jomaList():m[kind];
     if(!list) return;
-    var item=list.filter(function(x){return x.id===id;})[0];
+    var item=list.filter(function(x){return String(x.id)===String(id);})[0];
     if(!item) return;
     if(act==="del"){
-      if(kind==="baki") R.baki=R.baki.filter(function(x){return x.id!==id;});
-      else if(kind==="joma") R.joma=jomaList().filter(function(x){return x.id!==id;});
-      else m[kind]=m[kind].filter(function(x){return x.id!==id;});
+      if(kind==="baki") R.baki=R.baki.filter(function(x){return String(x.id)!==String(id);});
+      else if(kind==="joma") R.joma=jomaList().filter(function(x){return String(x.id)!==String(id);});
+      else m[kind]=m[kind].filter(function(x){return String(x.id)!==String(id);});
       saveR(); render(); toast("মুছে ফেলা হয়েছে");
       return;
     }
@@ -1141,7 +1141,7 @@
     var el=e.target;
     if(el&&el.getAttribute&&el.getAttribute("data-act")==="paid"){
       var id=el.getAttribute("data-id");
-      R.baki.forEach(function(x){ if(x.id===id) x.paid=el.checked; });
+      R.baki.forEach(function(x){ if(String(x.id)===String(id)) x.paid=el.checked; });
       saveR(); render();
       toast(el.checked?"আদায় হয়েছে":"আবার বাকি হিসেবে রাখা হলো");
     }
@@ -1157,10 +1157,10 @@
       T.entries=T.entries.filter(function(x){return x.accountId!==id;});
       saveT(); render(); toast("অ্যাকাউন্ট মুছে ফেলা হয়েছে");
     }else if(act==="del-entry"){
-      T.entries=T.entries.filter(function(x){return x.id!==id;});
+      T.entries=T.entries.filter(function(x){return String(x.id)!==String(id);});
       saveT(); render(); toast("লেনদেন মুছে ফেলা হয়েছে");
     }else if(act==="del-loan"){
-      T.loans=T.loans.filter(function(x){return x.id!==id;});
+      T.loans=T.loans.filter(function(x){return String(x.id)!==String(id);});
       saveT(); render(); toast("ধার মুছে ফেলা হয়েছে");
     }else if(act==="toggle-loan"){
       T.loans.forEach(function(l){ if(l.id===id) l.paid=!l.paid; });
