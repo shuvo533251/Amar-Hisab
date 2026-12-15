@@ -107,9 +107,9 @@
     background:transparent;color:var(--muted);font-weight:600;display:none}
   .cancel-edit.show{display:block}
   .list-title{margin:18px 0 8px;font-weight:700;font-size:1rem;color:var(--sky)}
-  .entry{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);
+  .entry{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;border:1px solid var(--line);
     border-radius:14px;padding:11px 12px;margin-bottom:9px;background:var(--card2)}
-  .entry .main{flex:1;min-width:0}
+  .entry .main{flex:1 1 150px;min-width:0}
   .entry .name{font-weight:700;color:var(--ink)}
   .entry .meta{color:var(--muted);font-size:.88rem;line-height:1.55;word-break:break-word}
   .entry .amt{text-align:right;flex:0 0 auto}
@@ -308,6 +308,7 @@
         <span>৳</span>
       </div>
       <div class="list-title" id="sListTitle">এই মাসের বেতন ও খরচ</div>
+      <div class="mini-grid five" id="sSummary" style="margin:4px 0 12px"></div>
       <div id="sList"></div>
       <div class="total-row"><span>বেতন থেকে অবশিষ্ট</span><span id="sTotal">৳ 0</span></div>
     </section>
@@ -952,6 +953,14 @@
         '<div class="amt"><div class="a1" style="color:'+(isSal?"var(--mint)":"var(--peach)")+'">'+(isSal?"+":"−")+amtTxt+'</div></div>'+
         entryButtons(it.kind,x.id)+'</div>';
     });
+    var expDeshe=0,expBidesheR=0;
+    m.expense.forEach(function(x){ if(x.currency==="riyal") expBidesheR+=num(x.amount); else expDeshe+=num(x.amount); });
+    $("sSummary").innerHTML=
+      '<div class="mini"><div class="lbl">মোট বেতন</div><div class="val mint">'+fmtTaka(c.salary.taka)+'</div>'+(c.salary.riyal?'<div class="sub">'+fmt(c.salary.riyal)+' রিয়াল</div>':'')+'</div>'+
+      '<div class="mini"><div class="lbl">দেশে খরচ</div><div class="val peach">'+fmtTaka(expDeshe)+'</div></div>'+
+      '<div class="mini"><div class="lbl">বিদেশে খরচ</div><div class="val peach">'+fmt(expBidesheR)+' রিয়াল</div><div class="sub">≈ '+fmtTaka(Math.round(expBidesheR*conv))+'</div></div>'+
+      '<div class="mini"><div class="lbl">মোট খরচ</div><div class="val peach">'+fmtTaka(c.expense.taka)+'</div></div>'+
+      '<div class="mini"><div class="lbl">বেতন থেকে অবশিষ্ট</div><div class="val '+(left<0?"peach":"sky")+'">'+fmtTaka(left)+'</div></div>';
     $("sList").innerHTML=sHtml||'<div class="empty">এই মাসে বেতন বা খরচের হিসাব নেই।</div>';
     $("sTotal").textContent=fmtTaka(left);
     $("sTotal").style.color=left<0?"var(--peach)":"var(--mint)";
@@ -964,9 +973,8 @@
       jTotal+=leftJ;
       jHtml+='<div class="entry'+(leftJ<=0?" paid":"")+'"><div class="main">'+
         '<div class="name">'+esc(x.name||"নাম নেই")+'</div>'+
-        '<div class="meta">'+fmtDate(x.date)+' · জমা রেখেছেন '+fmt(x.riyal)+' রিয়াল'+
-        (returned>0?'<br>ফেরত দিয়েছি '+fmt(returned)+' রিয়াল':'')+
-        '<br>'+(leftJ>0?'<span class="c-bad">জমা আছে '+fmt(leftJ)+' রিয়াল</span>':'<span class="c-good">জমা শেষ ✅</span>')+
+        '<div class="meta">'+fmtDate(x.date)+
+        '<br>'+(leftJ>0?'<span class="c-bad">জমা আছে</span>':'<span class="c-good">জমা শেষ ✅</span>')+
         (x.note?'<br>'+esc(x.note):'')+'</div></div>'+
         '<div class="amt"><div class="a1">'+fmt(leftJ)+' রিয়াল</div></div>'+
         (leftJ>0?'<button type="button" class="icon-btn wide" data-act="returnjoma" data-kind="joma" data-id="'+x.id+'">ফেরত দিয়েছি</button>':'')+
