@@ -109,7 +109,7 @@
   .list-title{margin:18px 0 8px;font-weight:700;font-size:1rem;color:var(--sky)}
   .entry{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;border:1px solid var(--line);
     border-radius:14px;padding:11px 12px;margin-bottom:9px;background:var(--card2)}
-  .entry .main{flex:1 1 150px;min-width:0}
+  .entry .main{flex:1 1 110px;min-width:0}
   .entry .name{font-weight:700;color:var(--ink)}
   .entry .meta{color:var(--muted);font-size:.88rem;line-height:1.55;word-break:break-word}
   .entry .amt{text-align:right;flex:0 0 auto}
@@ -536,10 +536,10 @@
     toastTimer=setTimeout(function(){ t.classList.remove("show"); },2400);
   }
 
-  function sumSE(list,conv){
+  function sumSE(list,conv,mult){
     var taka=0,riyalPart=0,takaPart=0;
     list.forEach(function(x){
-      if(x.currency==="riyal"){ taka+=num(x.amount)*conv; riyalPart+=num(x.amount); }
+      if(x.currency==="riyal"){ taka+=num(x.amount)*conv*(mult||1); riyalPart+=num(x.amount); }
       else { taka+=num(x.amount); takaPart+=num(x.amount); }
     });
     return {taka:Math.round(taka),riyal:riyalPart,takaPart:takaPart};
@@ -562,7 +562,7 @@
     c.paid=Math.round(c.paid); c.ownTaka=Math.round(c.ownTaka);
     c.ownReceived=c.ownTaka+c.incentive;
     c.profit=c.ownReceived-c.paid;
-    c.salary=sumSE(m.salary,conv);
+    c.salary=sumSE(m.salary,conv,1.025);
     c.expense=sumSE(m.expense,conv);
     c.expDeshe=c.expense.takaPart;
     c.expBideshe=c.expense.riyal;
@@ -945,7 +945,7 @@
     seItems.forEach(function(it){
       var x=it.x,isSal=it.kind==="salary";
       var amtTxt=x.currency==="riyal"?fmt(x.amount)+" রিয়াল":fmtTaka(x.amount);
-      var takaTxt=x.currency==="riyal"?" ≈ "+fmtTaka(Math.round(num(x.amount)*conv)):"";
+      var takaTxt=x.currency==="riyal"?" ≈ "+fmtTaka(Math.round(num(x.amount)*conv*(isSal?1.025:1))):"";
       var place=isSal?"":(x.currency==="riyal"?" · বিদেশে":" · দেশে");
       sHtml+='<div class="entry"><div class="main">'+
         '<div class="name">'+(isSal?"বেতন":"খরচ")+(x.desc?" — "+esc(x.desc):"")+'</div>'+
