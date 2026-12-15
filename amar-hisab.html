@@ -137,6 +137,10 @@
   .backup-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .ghost-btn{border:1.5px solid var(--mint);background:transparent;color:var(--mint);
     border-radius:14px;padding:13px 8px;font-weight:700;font-size:1rem}
+  .fchips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+  .fchips button{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--mint);font-weight:600;font-size:.92rem}
+  .fchips button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#043d2c;border-color:var(--gold)}
+  .more-btn{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--gold);font-weight:700;margin-top:4px}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
   .seg button{background:var(--input);border:1.5px solid var(--line);border-radius:12px;color:var(--muted);font-weight:600}
   .seg button.on-add{background:#14523c;border-color:var(--mint);color:var(--mint)}
@@ -247,6 +251,7 @@
       <div class="list-title" id="cListTitle">এই মাসের গ্রাহক</div>
       <div class="mini-grid five" id="cSummary" style="margin:4px 0 12px"></div>
       <div id="cList"></div>
+      <div id="cMore"></div>
       <div class="total-row"><span>গ্রাহকদের মোট দিয়েছি</span><span id="cTotal">৳ 0</span></div>
     </section>
 
@@ -392,6 +397,7 @@
         <button class="submit" type="submit">হিসাব যোগ করুন</button>
       </form>
       <div class="list-title">এই মাসের লেনদেন</div>
+      <div class="fchips" id="bankFilter"></div>
       <div id="entryList"></div>
     </section>
 
@@ -471,6 +477,7 @@
 
   var R={months:{},baki:[],joma:[],lastRate:32.5};
   var T={accounts:[],entries:[],loans:[]};
+  var bankFilterId="",custShowAll=false;
   function normalizeR(p){
     if(!p||typeof p!=="object"||!p.months) return {months:{},baki:[],joma:[],lastRate:32.5};
     if(!Array.isArray(p.baki)) p.baki=[];
@@ -901,7 +908,7 @@
     $("miniLeft").className="val "+(left<0?"peach":"sky");
 
     var cHtml="";
-    m.customers.forEach(function(x){
+    (custShowAll?m.customers:m.customers.slice(0,3)).forEach(function(x){
       var recTotal=(x.received==null?num(x.riyal):num(x.received))+
         ((x.payments||[]).reduce(function(s,p){return s+num(p.amount);},0));
       var bakiLeft=Math.max(0,num(x.riyal)-recTotal);
@@ -915,6 +922,7 @@
         entryButtons("customers",x.id)+'</div>';
     });
     $("cList").innerHTML=cHtml||'<div class="empty">এই মাসে গ্রাহকের হিসাব নেই।</div>';
+    $("cMore").innerHTML=m.customers.length>3?'<button type="button" class="more-btn" data-tact="cust-more">'+(custShowAll?"কম দেখুন":"আরও দেখুন ("+(m.customers.length-3)+" জন)")+"</button>":"";
     $("cSummary").innerHTML=
       '<div class="mini"><div class="lbl">মোট গ্রাহক</div><div class="val sky">'+c.count+' জন</div></div>'+
       '<div class="mini"><div class="lbl">মোট রিয়াল পাঠিয়েছি</div><div class="val">'+fmt(c.riyalSent)+'</div><div class="sub">রিয়াল</div></div>'+
@@ -1015,14 +1023,18 @@
     $("mAdd").textContent=fmtTaka(add);
     $("mSub").textContent=fmtTaka(sub);
     $("mNet").textContent=fmtTaka(add-sub);
-    $("entryList").innerHTML=me.length?me.map(function(e){
+    if(bankFilterId&&!T.accounts.some(function(a){return String(a.id)===String(bankFilterId);})) bankFilterId="";
+    $("bankFilter").innerHTML='<button type="button" data-tact="bank-filter" data-id="" class="'+(bankFilterId?"":"on")+'">সব ব্যাংক</button>'+
+      T.accounts.map(function(a){ return '<button type="button" data-tact="bank-filter" data-id="'+esc(a.id)+'" class="'+(String(bankFilterId)===String(a.id)?"on":"")+'">'+esc(a.name)+"</button>"; }).join("");
+    var meShow=bankFilterId?me.filter(function(e){return String(e.accountId)===String(bankFilterId);}):me;
+    $("entryList").innerHTML=meShow.length?meShow.map(function(e){
       var isSub=e.type==="sub";
       return '<div class="entry"><div class="main">'+
         '<div class="name">'+esc(accountName(e.accountId))+(e.note?" — "+esc(e.note):"")+'</div>'+
         '<div class="meta">'+fmtDate(e.date)+'</div></div>'+
         '<div class="amt"><div class="a1" style="color:'+(isSub?"var(--peach)":"var(--mint)")+'">'+(isSub?"−":"+")+fmtTaka(num(e.amount))+'</div></div>'+
         '<button class="del-btn" data-tact="del-entry" data-id="'+esc(e.id)+'" type="button">মুছুন</button></div>';
-    }).join(""):'<div class="empty">এই মাসে লেনদেন নেই।</div>';
+    }).join(""):'<div class="empty">'+(bankFilterId?"এই ব্যাংকে এই মাসে লেনদেন নেই।":"এই মাসে লেনদেন নেই।")+'</div>';
 
     var loanDue=T.loans.reduce(function(s,l){ return s+(l.paid?0:num(l.amount)); },0);
     $("loanTotal").textContent=fmtTaka(loanDue);
@@ -1152,7 +1164,9 @@
     var t=e.target.closest?e.target.closest("[data-tact]"):null;
     if(!t) return;
     var act=t.getAttribute("data-tact"),id=t.getAttribute("data-id");
-    if(act==="del-account"){
+    if(act==="bank-filter"){ bankFilterId=id||""; render(); }
+    else if(act==="cust-more"){ custShowAll=!custShowAll; render(); }
+    else if(act==="del-account"){
       if(!confirm("এই অ্যাকাউন্ট ও এর সব লেনদেন মুছে যাবে। ঠিক আছে?")) return;
       T.accounts=T.accounts.filter(function(a){return a.id!==id;});
       T.entries=T.entries.filter(function(x){return x.accountId!==id;});
