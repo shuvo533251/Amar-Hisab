@@ -1,4 +1,4 @@
-const CACHE = "amar-hisab-v9";
+const CACHE = "amar-hisab-v11";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) =>

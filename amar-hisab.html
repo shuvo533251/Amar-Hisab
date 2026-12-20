@@ -28,7 +28,7 @@
   body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#14523c 0%,var(--bg) 55%);color:var(--ink);
     font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;min-height:100vh;padding-bottom:34px}
   .wrap{max-width:760px;margin:0 auto;padding:0 14px}
-  button,input,select{font:inherit;color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
   button,select,input:not([type=checkbox]){min-height:44px}
   header{background:linear-gradient(150deg,#043d2c 0%,#065f46 55%,#0a7a5c 100%);color:#fff;
@@ -92,9 +92,9 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid .full{grid-column:1/-1}
   label.f{display:block;font-size:.88rem;font-weight:600;color:var(--muted)}
-  label.f input,label.f select{display:block;width:100%;margin-top:5px;background:var(--input);
+  label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;background:var(--input);
     border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:1.05rem;color:var(--ink)}
-  label.f input:focus,label.f select:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:transparent}
+  label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:transparent}
   .preview{margin-top:12px;border-radius:14px;padding:12px 14px;background:#2a2413;
     border:1px dashed var(--gold);font-size:1rem;line-height:1.6;display:none;color:var(--ink)}
   .preview.show{display:block}
@@ -169,6 +169,36 @@
     .mini .val{font-size:1rem}
     .hero .big{font-size:2rem}
   }
+
+  button:active{transform:scale(.97);filter:brightness(1.25)}
+  button{transition:transform .12s,filter .12s,background .2s}
+  @keyframes fadeUp{from{opacity:.25;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .view.on{animation:fadeUp .35s ease}
+  .month-pulse{animation:fadeUp .4s ease}
+  .home-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .hcard{background:linear-gradient(150deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+  .hcard .lbl{color:var(--muted);font-size:.88rem;font-weight:600}
+  .hcard .val{font-size:1.35rem;font-weight:700;color:var(--gold2)}
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:34px;padding:0 8px;border-radius:10px;font-weight:800;font-size:.82rem;color:#fff;flex:0 0 auto}
+  .acct-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:12px 0}
+  .acct-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;color:var(--ink)}
+  .acct-card.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,182,74,.35)}
+  .acct-card .nm{font-weight:700;margin-top:7px;font-size:.9rem}
+  .acct-card .bl{color:var(--gold2);font-weight:700}
+  .avatar{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,var(--brand2),var(--gold));color:#fff;font-weight:800;flex:0 0 38px;margin-right:9px;vertical-align:middle}
+  .group-head{display:flex;align-items:center;gap:4px;margin:16px 0 6px;font-weight:800;color:var(--gold2)}
+  .group-head .gt{margin-left:auto;color:var(--mint);font-size:.92rem}
+  .sec-head{margin:18px 0 4px;font-weight:800;font-size:1.05rem}
+  .sec-head.due{color:var(--peach)} .sec-head.paid{color:var(--mint)}
+  .graph{margin:14px 0;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .g-row{display:grid;grid-template-columns:64px 1fr auto;gap:9px;align-items:center;margin:9px 0;font-size:.92rem}
+  .g-bar{height:16px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+  .g-fill{height:100%;border-radius:99px;transition:width .6s ease}
+  .due-warn{color:#ff8f7a;font-weight:700}
+  #pinLock{position:fixed;inset:0;background:var(--bg);z-index:99;display:none;align-items:center;justify-content:center;padding:20px}
+  #pinLock.show{display:flex}
+  .pin-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;width:100%;max-width:340px;text-align:center}
+  .pin-box input{text-align:center;font-size:1.5rem;letter-spacing:8px;width:100%;margin:14px 0}
 </style>
 </head>
 <body>
@@ -190,6 +220,12 @@
   </div>
 
   <div class="view on" id="view-home">
+    <div class="home-cards">
+      <div class="hcard"><div class="lbl">এই মাসের লাভ</div><div class="val" id="homeProfit">৳ 0</div></div>
+      <div class="hcard"><div class="lbl">মোট টাকা</div><div class="val" id="homeTaka">৳ 0</div></div>
+      <div class="hcard"><div class="lbl">মোট খরচ</div><div class="val" id="homeExpense">৳ 0</div></div>
+      <div class="hcard"><div class="lbl">মোট বাকি</div><div class="val" id="homeBaki">0 রিয়াল</div></div>
+    </div>
     <button class="big-btn" id="goRiyal" type="button">
       <div class="t">রিয়াল হিসাব</div>
       <div class="s">গ্রাহক · নিজের অ্যাকাউন্ট · বেতন ও খরচ · জমা</div>
@@ -203,6 +239,11 @@
       <div class="s">পাঠানো · খরচ · লাভ · অবশিষ্ট</div>
     </button>
     <button class="install-btn" id="installBtn" type="button">অ্যাপ ইনস্টল করুন</button>
+    <div class="hcard" style="margin-top:14px"><div class="lbl">PIN লক</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="ghost-btn" id="pinSetBtn" type="button" style="flex:1">PIN বসান / বদলান</button>
+        <button class="ghost-btn" id="pinOffBtn" type="button" style="flex:1">PIN বন্ধ</button>
+      </div><div class="sub" id="pinState" style="margin-top:8px;color:var(--muted)"></div></div>
   </div>
 
   <div class="view" id="view-riyal">
@@ -242,7 +283,8 @@
           <label class="f">পেয়েছি (রিয়াল)<input type="text" inputmode="decimal" id="cReceived" placeholder="না পেলে ০" autocomplete="off" /></label>
           <label class="f">রেট (৳)<input type="text" inputmode="decimal" id="cRate" placeholder="রেট" autocomplete="off" /></label>
           <label class="f">টাকার পরিমাণ (৳)<input type="text" inputmode="decimal" id="cTaka" placeholder="টাকা" autocomplete="off" /></label>
-          <label class="f full">মন্তব্য<input type="text" id="cNote" placeholder="মন্তব্য" autocomplete="off" /></label>
+          <label class="f">বাকি দেওয়ার তারিখ<input type="date" id="cDueDate" /></label>
+          <label class="f">মন্তব্য<input type="text" id="cNote" placeholder="মন্তব্য" autocomplete="off" /></label>
         </div>
         <div class="preview" id="cPreview"></div>
         <button class="submit" type="submit" id="cSubmit">গ্রাহকের হিসাব যোগ করুন</button>
@@ -250,6 +292,7 @@
       </form>
       <div class="list-title" id="cListTitle">এই মাসের গ্রাহক</div>
       <div class="mini-grid five" id="cSummary" style="margin:4px 0 12px"></div>
+      <div class="fchips" id="custPeriod"><button type="button" data-period="month" class="on">এই মাস</button><button type="button" data-period="week">এই সপ্তাহ</button><button type="button" data-period="today">আজ</button></div>
       <div id="cList"></div>
       <div id="cMore"></div>
       <div class="total-row"><span>গ্রাহকদের মোট দিয়েছি</span><span id="cTotal">৳ 0</span></div>
@@ -282,6 +325,7 @@
       <div class="sum-row"><span class="k">নিজের অ্যাকাউন্টে মোট এসেছে</span><span class="v" id="pOwnReceived">৳ 0</span></div>
       <div class="sum-row"><span class="k">গ্রাহকদের মোট দিয়েছি</span><span class="v peach" id="pPaid">৳ 0</span></div>
       <div class="sum-row"><span class="k">মোট লাভ</span><span class="v mint" id="pProfit">৳ 0</span></div>
+      <div class="graph" id="profitGraph"></div>
     </section>
 
     <section class="page" id="sec-r-salary">
@@ -313,6 +357,7 @@
         <span>৳</span>
       </div>
       <div class="list-title" id="sListTitle">এই মাসের বেতন ও খরচ</div>
+      <div class="mini-grid" id="expSplit" style="grid-template-columns:1fr 1fr;margin:4px 0 12px"></div>
       <div class="mini-grid five" id="sSummary" style="margin:4px 0 12px"></div>
       <div id="sList"></div>
       <div class="total-row"><span>বেতন থেকে অবশিষ্ট</span><span id="sTotal">৳ 0</span></div>
@@ -381,6 +426,12 @@
         <div class="mini"><div class="lbl">মোট বাদ</div><div class="val peach" id="mSub">৳ 0</div></div>
         <div class="mini"><div class="lbl">যোগ − বাদ</div><div class="val sky" id="mNet">৳ 0</div></div>
       </div>
+      <div class="acct-cards" id="acctCards"></div>
+      <div style="margin-top:14px">
+        <label class="f">SMS বসাও<textarea id="smsText" rows="3" placeholder="bKash / ব্যাংকের SMS এখানে বসাও" autocomplete="off" style="resize:vertical"></textarea></label>
+        <button class="ghost-btn" type="button" id="smsReadBtn" style="width:100%;margin-top:8px">SMS পড়ো</button>
+        <div id="smsMsg" style="margin-top:8px;font-size:.95rem;color:var(--sky)"></div>
+      </div>
       <form id="entryForm" style="margin-top:14px">
         <div class="grid">
           <label class="f">কোন অ্যাকাউন্টে<select id="eAccount" style="width:100%"></select></label>
@@ -398,6 +449,7 @@
       </form>
       <div class="list-title">এই মাসের লেনদেন</div>
       <div class="fchips" id="bankFilter"></div>
+      <div class="fchips" id="entryPeriod"><button type="button" data-eperiod="month" class="on">এই মাস</button><button type="button" data-eperiod="week">এই সপ্তাহ</button><button type="button" data-eperiod="today">আজ</button></div>
       <div id="entryList"></div>
     </section>
 
@@ -434,10 +486,16 @@
     <section class="page page-active" id="sec-summary">
       <h2><span class="dot"></span><span id="sumTitle">মাস শেষের মোট হিসাব</span></h2>
       <div id="sumGrid"></div>
+      <button class="submit" id="sumImageBtn" type="button" style="margin-top:14px">মাসের হিসাবের ছবি</button>
     </section>
   </div>
 
 </div>
+<div id="pinLock"><div class="pin-box"><h2>PIN লক</h2>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off" />
+      <button class="submit" id="pinUnlockBtn" type="button">খুলুন</button>
+      <button class="ghost-btn" id="pinForgotBtn" type="button" style="width:100%;margin-top:10px">PIN ভুলে গেছি</button>
+    </div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -659,7 +717,7 @@
   function setMonth(yy,mm){
     curYear=yy; curMonth=mm;
     ["cDate","oDate","sDate","jDate"].forEach(function(id){ $(id).value=defaultDate(); });
-    cancelAllEdits(); syncMonthUI(); render();
+    cancelAllEdits(); syncMonthUI(); render(); var w=document.querySelector(".wrap"); if(w){w.classList.remove("month-pulse"); void w.offsetWidth; w.classList.add("month-pulse");}
   }
   monthSel.addEventListener("change",function(){ setMonth(curYear,parseInt(monthSel.value,10)); });
   yearSel.addEventListener("change",function(){ setMonth(parseInt(yearSel.value,10),curMonth); });
@@ -710,7 +768,7 @@
     var old=cEditId?m.customers.filter(function(x){return String(x.id)===String(cEditId);})[0]:null;
     var entry={id:cEditId||uid(),date:$("cDate").value||defaultDate(),name:$("cName").value.trim(),
       riyal:r,received:rec,payments:(old&&old.payments)||[],rate:rate,taka:t,
-      actual:t,note:$("cNote").value.trim()};
+      actual:t,note:$("cNote").value.trim(),dueDate:$("cDueDate").value||""};
     if(cEditId) m.customers=m.customers.map(function(x){return String(x.id)===String(cEditId)?entry:x;});
     else m.customers.unshift(entry);
     R.lastRate=rate;
@@ -720,7 +778,7 @@
     cEditId=null; $("cSubmit").textContent="গ্রাহকের হিসাব যোগ করুন"; $("cCancel").className="cancel-edit";
   });
   function resetCustomerForm(){
-    ["cName","cRiyal","cReceived","cTaka","cNote"].forEach(function(id){ $(id).value=""; });
+    ["cName","cRiyal","cReceived","cTaka","cNote","cDueDate"].forEach(function(id){ $(id).value=""; });
     $("cRate").value=fmtRate(R.lastRate||32.5);
     $("cDate").value=defaultDate();
     customerPreview();
@@ -865,6 +923,78 @@
     $("eAmount").value=""; $("eNote").value="";
     saveT(); render(); toast(entryType==="add"?"টাকা যোগ হয়েছে":"টাকা বাদ হয়েছে");
   });
+
+  /*SMS-PARSER-START*/
+  function parseSms(raw){
+    if(!raw) return null;
+    var text=String(raw).replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);});
+    var low=text.toLowerCase();
+    function money(str){ var n=parseFloat(String(str).replace(/,/g,"")); return isFinite(n)?n:null; }
+    var balM=low.match(/(?:new\s+balance|balance|ব্যালেন্স|bal\.?)[^0-9]{0,25}(?:tk\.?|bdt|৳|taka)?\s*([\d,]+(?:\.\d{1,2})?)/);
+    var balance=balM?money(balM[1]):null;
+    var cands=[], m;
+    var re1=/(?:tk\.?|bdt|৳|taka)\s*([\d,]+(?:\.\d{1,2})?)/g;
+    while((m=re1.exec(low))!==null) cands.push({v:money(m[1]),i:m.index});
+    var re2=/([\d,]+(?:\.\d{1,2})?)\s*(?:tk\.?|bdt|৳|taka)\b/g;
+    while((m=re2.exec(low))!==null) cands.push({v:money(m[1]),i:m.index});
+    cands.sort(function(a,b){return a.i-b.i;});
+    var amount=null;
+    for(var k=0;k<cands.length;k++){
+      var before=low.slice(Math.max(0,cands[k].i-35),cands[k].i);
+      if(/balance|ব্যালেন্স|fee|charge|চার্জ|ফি/.test(before)) continue;
+      if(cands[k].v>0){ amount=cands[k].v; break; }
+    }
+    if(amount===null) return null;
+    var addWords=["received","credited","credit","deposited","deposit","পেয়েছেন","যোগ","জমা","এসেছে","আসছে"];
+    var subWords=["sent","send money","debited","debit","withdrawn","withdrawal","cash out","payment","paid","পাঠিয়েছেন","পাঠানো","কাটা","উত্তোলন","খরচ"];
+    function firstIdx(words){
+      var best=-1;
+      words.forEach(function(w){ var i=low.indexOf(w); if(i>=0&&(best<0||i<best)) best=i; });
+      return best;
+    }
+    var type=null;
+    if(/payment\s+received|টাকা\s+পেয়েছেন/.test(low)) type="add";
+    else{
+      var ai=firstIdx(addWords), si=firstIdx(subWords);
+      if(ai>=0&&si>=0) type=ai<si?"add":"sub";
+      else if(ai>=0) type="add";
+      else if(si>=0) type="sub";
+    }
+    if(!type) return null;
+    var date=null, dm;
+    function mkDate(y,mo,d){
+      y=+y; mo=+mo; d=+d; if(y<100) y+=2000;
+      if(mo<1||mo>12||d<1||d>31) return null;
+      return y+"-"+(mo<10?"0":"")+mo+"-"+(d<10?"0":"")+d;
+    }
+    if((dm=text.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/))) date=mkDate(dm[1],dm[2],dm[3]);
+    else if((dm=text.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2}|\d{2})\b/))) date=mkDate(dm[3],dm[2],dm[1]);
+    else{
+      var months={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+      if((dm=low.match(/\b(\d{1,2})[-\s](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-\s,]+(20\d{2}|\d{2})\b/)))
+        date=mkDate(dm[3],months[dm[2]],dm[1]);
+      else if((dm=low.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s+(20\d{2})\b/)))
+        date=mkDate(dm[3],months[dm[1]],dm[2]);
+    }
+    var tm=text.match(/(?:trx\s?id|txn\s?id|transaction\s?id|trxid)[:\s#]*([A-Za-z0-9]{5,})/i);
+    var source=/bkash/i.test(text)?"bKash":(/nagad/i.test(text)?"Nagad":(/rocket/i.test(text)?"Rocket":"ব্যাংক"));
+    return {amount:amount,type:type,date:date,trx:tm?tm[1]:null,balance:balance,source:source};
+  }
+  /*SMS-PARSER-END*/
+  window.__amarParseSms=parseSms;
+  $("smsReadBtn").addEventListener("click",function(){
+    var r=parseSms($("smsText").value);
+    if(!r){ $("smsMsg").textContent="SMSটা বুঝতে পারি নাই। নিজে হাতে বসাও।"; return; }
+    $("eAmount").value=r.amount;
+    entryType=r.type; syncTypeBtns();
+    if(r.date) $("eDate").value=r.date;
+    var note="SMS: "+r.source+(r.trx?", TrxID "+r.trx:"");
+    $("eNote").value=$("eNote").value.trim()?($("eNote").value.trim()+", "+note):note;
+    $("smsMsg").textContent=(r.type==="add"?"টাকা আসছে: ":"টাকা গেছে: ")+fmtTaka(r.amount)+
+      (r.balance!==null?", ব্যালেন্স "+fmtTaka(r.balance):"")+
+      " — নিচে অ্যাকাউন্ট দেখে হিসাব যোগ করুন চাপ দাও।";
+    $("entryForm").scrollIntoView({behavior:"smooth",block:"center"});
+  });
   $("loanForm").addEventListener("submit",function(e){
     e.preventDefault();
     var name=$("lName").value.trim(),amt=num($("lAmount").value);
@@ -880,6 +1010,43 @@
     return a?a.name:"মুছে ফেলা অ্যাকাউন্ট";
   }
 
+
+  var custPeriod="month", entryPeriod="month";
+  function normName(n){ return String(n||"নাম নেই").trim().replace(/\s+/g," ").toLowerCase(); }
+  function avatar(name){ var ch=String(name||"?").trim().charAt(0)||"?"; return '<span class="avatar">'+esc(ch)+'</span>'; }
+  function bankBadge(name){
+    var n=String(name||"").toLowerCase(), label=esc(name||""), bg="#0a7a5c";
+    if(n.indexOf("bkash")>=0||n.indexOf("বিকাশ")>=0){label="bKash";bg="#e2136e";}
+    else if(n.indexOf("nagad")>=0||n.indexOf("নগদ")>=0){label="Nagad";bg="#f26522";}
+    else if(n.indexOf("islami")>=0||n.indexOf("ইসলামী")>=0){label="Islami";bg="#009444";}
+    else if(n.indexOf("pubali")>=0||n.indexOf("পূবালী")>=0){label="Pubali";bg="#7a3b8f";}
+    else if(n.indexOf("brac")>=0||n.indexOf("ব্র্যাক")>=0){label="BRAC";bg="#0057a8";}
+    else if(n.indexOf("ab ")>=0||n==="ab"||n.indexOf("এবি")>=0){label="AB Bank";bg="#c8102e";}
+    else label=esc(String(name||"?").trim().slice(0,8));
+    return '<span class="badge" style="background:'+bg+'">'+label+'</span>';
+  }
+  function inPeriod(dateStr,period){
+    if(period==="month") return true;
+    var d=new Date(String(dateStr||"")+"T00:00:00"), nowD=new Date();
+    if(isNaN(d)) return false;
+    if(period==="today") return d.toDateString()===nowD.toDateString();
+    var start=new Date(nowD); start.setDate(nowD.getDate()-((nowD.getDay()+6)%7)); start.setHours(0,0,0,0);
+    var end=new Date(start); end.setDate(start.getDate()+7);
+    return d>=start&&d<end;
+  }
+  function dueText(x,bakiLeft){
+    if(bakiLeft<=0) return '<span class="c-good">বাকি শেষ ✅</span>';
+    var t='<span class="c-bad">বাকি '+fmt(bakiLeft)+' রিয়াল</span>';
+    var ref=x.dueDate||x.date;
+    if(ref){
+      var days=Math.floor((new Date(new Date().toDateString())-new Date(String(ref)+"T00:00:00"))/86400000);
+      if(x.dueDate&&days>0) t+=' · <span class="due-warn">'+days+' দিন পার হয়ে গেছে</span>';
+      else if(x.dueDate&&days===0) t+=' · <span class="due-warn">আজ বাকি দেওয়ার দিন</span>';
+      else if(x.dueDate) t+=' · বাকি দেওয়ার তারিখ '+fmtDate(x.dueDate);
+      else if(days>0) t+=' · '+days+' দিন ধরে বাকি';
+    }
+    return t;
+  }
   function entryButtons(kind,id){
     return '<button type="button" class="icon-btn" data-act="edit" data-kind="'+kind+'" data-id="'+id+'" aria-label="সংশোধন">✎</button>'+
            '<button type="button" class="icon-btn del" data-act="del" data-kind="'+kind+'" data-id="'+id+'" aria-label="মুছুন">✕</button>';
@@ -907,22 +1074,51 @@
     $("miniLeft").textContent=fmtTaka(left);
     $("miniLeft").className="val "+(left<0?"peach":"sky");
 
+
+    $("homeProfit").textContent=fmtTaka(c.profit);
+    $("homeTaka").textContent=fmtTaka(takaTotalNow());
+    $("homeExpense").textContent=fmtTaka(c.expense.taka);
+    $("homeBaki").textContent=fmt(c.baki)+" রিয়াল";
+    var gMax=Math.max(Math.abs(c.profit),c.expense.taka,1);
+    $("profitGraph").innerHTML=
+      '<div class="g-row"><span>লাভ</span><div class="g-bar"><div class="g-fill" style="width:'+Math.round(Math.abs(c.profit)/gMax*100)+'%;background:var(--mint)"></div></div><b>'+fmtTaka(c.profit)+'</b></div>'+
+      '<div class="g-row"><span>খরচ</span><div class="g-bar"><div class="g-fill" style="width:'+Math.round(c.expense.taka/gMax*100)+'%;background:var(--peach)"></div></div><b>'+fmtTaka(c.expense.taka)+'</b></div>';
+    $("expSplit").innerHTML=
+      '<div class="mini"><div class="lbl">গ্রাহকদের খরচ</div><div class="val peach">'+fmtTaka(c.paid)+'</div><div class="sub">গ্রাহকদের দিয়েছি</div></div>'+
+      '<div class="mini"><div class="lbl">নিজের খরচ</div><div class="val peach">'+fmtTaka(c.expense.taka)+'</div><div class="sub">দেশে + বিদেশে</div></div>';
     var cHtml="";
-    (custShowAll?m.customers:m.customers.slice(0,3)).forEach(function(x){
+    var custFiltered=m.customers.filter(function(x){return inPeriod(x.date,custPeriod);});
+    var custVisible=custShowAll?custFiltered:custFiltered.slice(0,3);
+    function custEntry(x){
       var recTotal=(x.received==null?num(x.riyal):num(x.received))+
-        ((x.payments||[]).reduce(function(s,p){return s+num(p.amount);},0));
+        ((x.payments||[]).reduce(function(s2,p){return s2+num(p.amount);},0));
       var bakiLeft=Math.max(0,num(x.riyal)-recTotal);
-      cHtml+='<div class="entry"><div class="main">'+
-        '<div class="name">'+esc(x.name||"গ্রাহক")+'</div>'+
+      return '<div class="entry"><div class="main">'+
+        '<div class="name">'+avatar(x.name)+esc(x.name||"গ্রাহক")+'</div>'+
         '<div class="meta">'+fmtDate(x.date)+' · '+fmt(x.riyal)+' রিয়াল × রেট '+fmtRate(x.rate)+
-        '<br>'+(bakiLeft>0?'<span class="c-bad">বাকি '+fmt(bakiLeft)+' রিয়াল</span>':'<span class="c-good">বাকি শেষ ✅</span>')+
+        '<br>'+dueText(x,bakiLeft)+
         (x.note?'<br>'+esc(x.note):'')+'</div></div>'+
         '<div class="amt"><div class="a1">'+fmtTaka(x.taka)+'</div></div>'+
         (bakiLeft>0?'<button type="button" class="icon-btn wide" data-act="paylater" data-kind="customers" data-id="'+x.id+'">পরে দিলেন</button>':'')+
         entryButtons("customers",x.id)+'</div>';
-    });
-    $("cList").innerHTML=cHtml||'<div class="empty">এই মাসে গ্রাহকের হিসাব নেই।</div>';
-    $("cMore").innerHTML=m.customers.length>3?'<button type="button" class="more-btn" data-tact="cust-more">'+(custShowAll?"কম দেখুন":"আরও দেখুন ("+(m.customers.length-3)+" জন)")+"</button>":"";
+    }
+    function custGroups(list){
+      var groups={},order=[];
+      list.forEach(function(x){ var k=normName(x.name); if(!groups[k]){groups[k]={name:x.name||"গ্রাহক",items:[],taka:0,baki:0};order.push(k);}
+        var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p){return s2+num(p.amount);},0));
+        groups[k].items.push(x); groups[k].taka+=num(x.taka); groups[k].baki+=Math.max(0,num(x.riyal)-rec); });
+      return order.map(function(k){ var g=groups[k];
+        return '<div class="group-head">'+avatar(g.name)+esc(g.name)+'<span class="gt">'+fmtTaka(g.taka)+(g.baki>0?' · বাকি '+fmt(g.baki)+' রিয়াল':'')+'</span></div>'+
+          g.items.map(custEntry).join(""); }).join("");
+    }
+    var dueList=custVisible.filter(function(x){
+      var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p){return s2+num(p.amount);},0));
+      return num(x.riyal)-rec>0; });
+    var paidList=custVisible.filter(function(x){ return dueList.indexOf(x)<0; });
+    if(dueList.length) cHtml+='<div class="sec-head due">বাকি আছে</div>'+custGroups(dueList);
+    if(paidList.length) cHtml+='<div class="sec-head paid">টাকা দিয়েছেন</div>'+custGroups(paidList);
+    $("cList").innerHTML=cHtml||'<div class="empty">এই সময়ে গ্রাহকের হিসাব নেই।</div>';
+    $("cMore").innerHTML=custFiltered.length>3?'<button type="button" class="more-btn" data-tact="cust-more">'+(custShowAll?"কম দেখুন":"আরও দেখুন ("+(custFiltered.length-3)+" জন)")+"</button>":"";
     $("cSummary").innerHTML=
       '<div class="mini"><div class="lbl">মোট গ্রাহক</div><div class="val sky">'+c.count+' জন</div></div>'+
       '<div class="mini"><div class="lbl">মোট রিয়াল পাঠিয়েছি</div><div class="val">'+fmt(c.riyalSent)+'</div><div class="sub">রিয়াল</div></div>'+
@@ -949,10 +1145,12 @@
     var seItems=[];
     m.salary.forEach(function(x){ seItems.push({kind:"salary",x:x}); });
     m.expense.forEach(function(x){ seItems.push({kind:"expense",x:x}); });
-    seItems.sort(function(a,b){ return String(b.x.date||"").localeCompare(String(a.x.date||"")); });
+    seItems.sort(function(a,b){ if(a.kind!==b.kind) return a.kind==="expense"?-1:1; return String(b.x.date||"").localeCompare(String(a.x.date||"")); });
+    var seHead="";
     var sHtml="";
     seItems.forEach(function(it){
       var x=it.x,isSal=it.kind==="salary";
+      var head=isSal?"বেতন":"নিজের খরচ"; if(head!==seHead){seHead=head; sHtml+='<div class="sec-head '+(isSal?"paid":"due")+'">'+head+'</div>';}
       var amtTxt=x.currency==="riyal"?fmt(x.amount)+" রিয়াল":fmtTaka(x.amount);
       var takaTxt=x.currency==="riyal"?" ≈ "+fmtTaka(Math.round(num(x.amount)*conv*(isSal?1.025:1))):"";
       var place=isSal?"":(x.currency==="riyal"?" · বিদেশে":" · দেশে");
@@ -981,7 +1179,7 @@
       var leftJ=Math.max(0,num(x.riyal)-returned);
       jTotal+=leftJ;
       jHtml+='<div class="entry'+(leftJ<=0?" paid":"")+'"><div class="main">'+
-        '<div class="name">'+esc(x.name||"নাম নেই")+'</div>'+
+        '<div class="name">'+avatar(x.name)+esc(x.name||"নাম নেই")+'</div>'+
         '<div class="meta">'+fmtDate(x.date)+
         '<br>'+(leftJ>0?'<span class="c-bad">জমা আছে</span>':'<span class="c-good">জমা শেষ ✅</span>')+
         (x.note?'<br>'+esc(x.note):'')+'</div></div>'+
@@ -1004,12 +1202,16 @@
         var diffTxt=diff>0?"এই মাসে +"+fmtTaka(diff):diff<0?"এই মাসে −"+fmtTaka(-diff):"এই মাসে যোগ-বাদ নেই";
         var nowBal=num(a.start);
         T.entries.forEach(function(e){ if(e.accountId===a.id) nowBal+=(e.type==="sub"?-num(e.amount):num(e.amount)); });
-        return '<div class="acct"><div class="nm">'+esc(a.name)+
+        return '<div class="acct">'+bankBadge(a.name)+'<div class="nm">'+esc(a.name)+
           '<div class="sub">'+MONTHS_BN[curMonth]+' মাসের শুরুতে ছিল '+fmtTaka(startBal)+' · '+diffTxt+'</div></div>'+
           '<div class="bal">'+fmtTaka(nowBal)+'</div>'+
           '<button class="del-btn" data-tact="del-account" data-id="'+esc(a.id)+'" type="button">মুছুন</button></div>';
       }).join("");
     }
+    $("acctCards").innerHTML=T.accounts.map(function(a){
+      var bal=num(a.start); T.entries.forEach(function(e){ if(e.accountId===a.id) bal+=(e.type==="sub"?-num(e.amount):num(e.amount)); });
+      return '<button type="button" class="acct-card" data-tact="pick-account" data-id="'+esc(a.id)+'">'+bankBadge(a.name)+'<div class="nm">'+esc(a.name)+'</div><div class="bl">'+fmtTaka(bal)+'</div></button>';
+    }).join("")||'<div class="empty">অ্যাকাউন্ট নেই।</div>';
     var sel=$("eAccount"),prev=sel.value;
     sel.innerHTML=T.accounts.map(function(a){
       return '<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>';
@@ -1026,11 +1228,11 @@
     if(bankFilterId&&!T.accounts.some(function(a){return String(a.id)===String(bankFilterId);})) bankFilterId="";
     $("bankFilter").innerHTML='<button type="button" data-tact="bank-filter" data-id="" class="'+(bankFilterId?"":"on")+'">সব ব্যাংক</button>'+
       T.accounts.map(function(a){ return '<button type="button" data-tact="bank-filter" data-id="'+esc(a.id)+'" class="'+(String(bankFilterId)===String(a.id)?"on":"")+'">'+esc(a.name)+"</button>"; }).join("");
-    var meShow=bankFilterId?me.filter(function(e){return String(e.accountId)===String(bankFilterId);}):me;
+    var meShow=me.filter(function(e){return inPeriod(e.date,entryPeriod)&&(!bankFilterId||String(e.accountId)===String(bankFilterId));});
     $("entryList").innerHTML=meShow.length?meShow.map(function(e){
       var isSub=e.type==="sub";
       return '<div class="entry"><div class="main">'+
-        '<div class="name">'+esc(accountName(e.accountId))+(e.note?" — "+esc(e.note):"")+'</div>'+
+        '<div class="name">'+bankBadge(accountName(e.accountId))+' '+esc(accountName(e.accountId))+(e.note?" — "+esc(e.note):"")+'</div>'+
         '<div class="meta">'+fmtDate(e.date)+'</div></div>'+
         '<div class="amt"><div class="a1" style="color:'+(isSub?"var(--peach)":"var(--mint)")+'">'+(isSub?"−":"+")+fmtTaka(num(e.amount))+'</div></div>'+
         '<button class="del-btn" data-tact="del-entry" data-id="'+esc(e.id)+'" type="button">মুছুন</button></div>';
@@ -1042,7 +1244,7 @@
       .sort(function(a,b){return String(b.date).localeCompare(String(a.date));})
       .map(function(l){
         return '<div class="entry"><div class="main">'+
-          '<div class="name'+(l.paid?" strike":"")+'">'+esc(l.name)+(l.note?" — "+esc(l.note):"")+'</div>'+
+          '<div class="name'+(l.paid?" strike":"")+'">'+avatar(l.name)+esc(l.name)+(l.note?" — "+esc(l.note):"")+'</div>'+
           '<div class="meta">'+fmtDate(l.date)+(l.paid?" · আদায় হয়েছে":"")+'</div></div>'+
           '<div class="amt"><div class="a1">'+fmtTaka(num(l.amount))+'</div></div>'+
           '<button class="paid-btn'+(l.paid?" done":"")+'" data-tact="toggle-loan" data-id="'+esc(l.id)+'" type="button">'+(l.paid?"✓ আদায়":"আদায়")+'</button>'+
@@ -1116,7 +1318,7 @@
         $("cRiyal").value=item.riyal;
         $("cReceived").value=(item.received==null?item.riyal:item.received);
         $("cRate").value=fmtRate(item.rate); $("cTaka").value=item.taka;
-        $("cNote").value=item.note||"";
+        $("cNote").value=item.note||""; $("cDueDate").value=item.dueDate||"";
         $("cSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("cCancel").className="cancel-edit show";
         customerPreview();
         $("sec-r-customer").scrollIntoView({behavior:"smooth"});
@@ -1183,6 +1385,21 @@
     }
   });
 
+
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("[data-period],[data-eperiod]"):null;
+    if(t){
+      if(t.getAttribute("data-period")){ custPeriod=t.getAttribute("data-period");
+        document.querySelectorAll("#custPeriod button").forEach(function(b){b.classList.toggle("on",b===t);}); }
+      else { entryPeriod=t.getAttribute("data-eperiod");
+        document.querySelectorAll("#entryPeriod button").forEach(function(b){b.classList.toggle("on",b===t);}); }
+      render(); return;
+    }
+    var pc=e.target.closest?e.target.closest('[data-tact="pick-account"]'):null;
+    if(pc){ $("eAccount").value=pc.getAttribute("data-id");
+      document.querySelectorAll(".acct-card").forEach(function(b){b.classList.toggle("on",b===pc);});
+      toast(accountName(pc.getAttribute("data-id"))+" বেছে নেওয়া হয়েছে"); }
+  });
   function downloadBlob(blob,filename){
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a");
@@ -1230,6 +1447,63 @@
     $("tRestoreFile").value="";
   });
 
+
+  $("sumImageBtn").addEventListener("click",function(){
+    var c=computeMonth(), label=MONTHS_BN[curMonth]+" "+curYear;
+    var rows=[["মোট রিয়াল দেশে পাঠিয়েছি",fmt(c.ownRiyal)+" রিয়াল"],
+      ["নিজের অ্যাকাউন্টে মোট এসেছে",fmtTaka(c.ownReceived)],
+      ["গ্রাহকদের মোট টাকা দিয়েছি",fmtTaka(c.paid)],
+      ["মোট বেতন",fmtTaka(c.salary.taka)],
+      ["নিজের খরচ",fmtTaka(c.expense.taka)],
+      ["মোট লাভ",fmtTaka(c.profit)],
+      ["মোট বাকি",fmt(c.baki)+" রিয়াল"],
+      ["বাংলাদেশের অ্যাকাউন্টে থাকল",fmtTaka(takaTotalAtMonthEnd())],
+      ["সৌদিতে রিয়াল থাকল",fmt(c.saudiRiyal)+" রিয়াল"]];
+    var cv=document.createElement("canvas"); cv.width=900; cv.height=140+rows.length*64+50;
+    var g=cv.getContext("2d");
+    g.fillStyle="#0a1f17"; g.fillRect(0,0,cv.width,cv.height);
+    g.fillStyle="#065f46"; g.fillRect(0,0,cv.width,120);
+    g.fillStyle="#f1d27a"; g.font="bold 42px sans-serif"; g.textAlign="center";
+    g.fillText("আমার হিসাব — "+label,450,72);
+    g.font="30px sans-serif";
+    rows.forEach(function(r,i){ var y=185+i*64;
+      g.fillStyle="#f3ead2"; g.textAlign="left"; g.fillText(r[0],50,y);
+      g.fillStyle="#7fd8bb"; g.textAlign="right"; g.fillText(r[1],850,y); });
+    if(cv.toBlob) cv.toBlob(function(b){ if(b) downloadBlob(b,"amar-hisab-"+monthKey()+".png"); },"image/png");
+    toast("ছবি ডাউনলোড হচ্ছে");
+  });
+  function pinHash(v){ var h=0; for(var i=0;i<v.length;i++){h=((h<<5)-h+v.charCodeAt(i))|0;} return "p"+h; }
+  function pinStored(){ try{return localStorage.getItem("amar-hisab-pin")||"";}catch(e){return "";} }
+  function pinRefresh(){ $("pinState").textContent=pinStored()?"PIN চালু আছে":"PIN বন্ধ আছে"; }
+  $("pinSetBtn").addEventListener("click",function(){
+    var v=window.prompt("নতুন PIN লিখুন (৪-৮ সংখ্যা)"); if(v===null) return;
+    v=String(v).trim();
+    if(!/^[0-9]{4,8}$/.test(v)){ toast("PIN ৪-৮ সংখ্যার হতে হবে"); return; }
+    var v2=window.prompt("আবার একই PIN লিখুন"); if(v2!==v){ toast("দুই PIN মিলল না"); return; }
+    try{localStorage.setItem("amar-hisab-pin",pinHash(v));}catch(e){}
+    pinRefresh(); toast("PIN বসানো হয়েছে");
+  });
+  $("pinOffBtn").addEventListener("click",function(){
+    if(!pinStored()){ toast("PIN বন্ধই আছে"); return; }
+    var v=window.prompt("PIN বন্ধ করতে এখনকার PIN লিখুন"); if(v===null) return;
+    if(pinHash(String(v).trim())!==pinStored()){ toast("PIN মিলল না"); return; }
+    try{localStorage.removeItem("amar-hisab-pin");}catch(e){}
+    pinRefresh(); toast("PIN বন্ধ হয়েছে");
+  });
+  function pinTryUnlock(){
+    if(pinHash($("pinInput").value.trim())===pinStored()){
+      $("pinLock").classList.remove("show"); $("pinInput").value="";
+    }else toast("PIN মিলল না");
+  }
+  $("pinUnlockBtn").addEventListener("click",pinTryUnlock);
+  $("pinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") pinTryUnlock(); });
+  $("pinForgotBtn").addEventListener("click",function(){
+    if(!confirm("PIN মুছে যাবে, হিসাবের তথ্য মুছবে না। ঠিক আছে?")) return;
+    try{localStorage.removeItem("amar-hisab-pin");}catch(e){}
+    $("pinLock").classList.remove("show"); pinRefresh(); toast("PIN মুছে ফেলা হয়েছে");
+  });
+  pinRefresh();
+  if(pinStored()) $("pinLock").classList.add("show");
   loadAll();
   $("eDate").value=todayStr();
   $("lDate").value=todayStr();
