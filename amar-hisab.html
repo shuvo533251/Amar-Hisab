@@ -681,7 +681,7 @@
     var first=jk==="taken"?"ধার নিয়েছি":jk==="given"?"ধার দিয়েছি":"জমা দিয়েছেন";
     var lines=[[first,fmt(j.riyal)+" রিয়াল","#f3ead2"]];
     if(ret>0) lines.push([jk==="given"?"ফেরত পেয়েছি":jk==="taken"?"ফেরত দিয়েছি":"নিয়েছেন",fmt(ret)+" রিয়াল","#7fd8bb"]);
-    if(jk==="taken"){ lines.push(left>0?["ধার নিয়েছি",fmt(left)+" রিয়াল বাকি","#f0a08a"]:["ধার নিয়েছি","শোধ হয়েছে \u2705","#7fd8bb"]); }
+    if(jk==="taken"){ lines.push(left>0?["বাকি আছে",fmt(left)+" রিয়াল","#f0a08a"]:["বাকি","শোধ হয়েছে \u2705","#7fd8bb"]); }
     else if(jk==="given"){ lines.push(left>0?["পাওনা আছে",fmt(left)+" রিয়াল","#f0a08a"]:["পাওনা","শেষ \u2705","#7fd8bb"]); }
     else { lines.push(left>0?["জমা আছে",fmt(left)+" রিয়াল","#f0a08a"]:["জমা","শেষ \u2705","#7fd8bb"]); }
     return lines; }
@@ -690,7 +690,7 @@
     var first=l.kind==="taken"?"ধার নিয়েছি":l.kind==="deposit"?"জমা দিয়েছেন":"ধার দিয়েছি";
     var lines=[[first,fmtTaka(l.amount),"#f3ead2"]];
     if(paid>0) lines.push([l.kind==="deposit"?"নিয়েছেন":l.kind==="taken"?"ফেরত দিয়েছি":"আদায়",fmtTaka(paid),"#7fd8bb"]);
-    if(l.kind==="taken"){ lines.push(left>0?["ধার নিয়েছি",fmtTaka(left)+" বাকি","#f0a08a"]:["ধার নিয়েছি","শোধ হয়েছে \u2705","#7fd8bb"]); }
+    if(l.kind==="taken"){ lines.push(left>0?["বাকি আছে",fmtTaka(left),"#f0a08a"]:["বাকি","শোধ হয়েছে \u2705","#7fd8bb"]); }
     else if(l.kind==="deposit"){ lines.push(left>0?["জমা আছে",fmtTaka(left),"#f0a08a"]:["জমা","শেষ \u2705","#7fd8bb"]); }
     else { lines.push(left>0?["পাওনা আছে",fmtTaka(left),"#f0a08a"]:["পাওনা","শেষ \u2705","#7fd8bb"]); }
     return lines; }
