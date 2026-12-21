@@ -215,7 +215,8 @@
   .mini,.hcard,.acct-box{border-radius:18px;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(217,182,74,.35);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .entry{border-radius:18px;border:1px solid rgba(217,182,74,.25)}
 .searchbox{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--input);padding:0 14px;margin:10px 0}
-.share-btn,.wa-btn{background:transparent;border:1.5px solid var(--mint);color:var(--mint);border-radius:999px;padding:0 12px;min-height:40px;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.share-btn,.contact-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.contact-links a{color:var(--sky);font-size:.85rem;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+  .wa-btn{background:transparent;border:1.5px solid var(--mint);color:var(--mint);border-radius:999px;padding:0 12px;min-height:40px;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
 #undoBar{position:fixed;left:14px;right:14px;bottom:18px;z-index:98;background:#123528;border:1.5px solid var(--gold);border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:var(--shadow)}
 #undoBar.show{display:flex} #undoBar span{flex:1}
 .pin-box input{text-align:center;font-size:1.5rem;letter-spacing:8px;width:100%;margin:14px 0}
@@ -308,6 +309,9 @@
           <label class="f">টাকার পরিমাণ (৳)<input type="text" inputmode="decimal" id="cTaka" placeholder="টাকা" autocomplete="off" /></label>
           <label class="f">বাকি দেওয়ার তারিখ<input type="date" id="cDueDate" /></label>
           <label class="f">মন্তব্য<input type="text" id="cNote" placeholder="মন্তব্য" autocomplete="off" /></label>
+          <label class="f">WhatsApp নম্বর<input type="tel" id="cWa" placeholder="+966 / +880" autocomplete="off" /></label>
+          <label class="f">Facebook ID / লিংক<input type="text" id="cFb" placeholder="Facebook" autocomplete="off" /></label>
+          <label class="f">imo নম্বর<input type="tel" id="cImo" placeholder="imo" autocomplete="off" /></label>
         </div>
         <div class="preview" id="cPreview"></div>
         <button class="submit" type="submit" id="cSubmit">গ্রাহকের হিসাব যোগ করুন</button>
@@ -398,6 +402,9 @@
           <label class="f">ধরন<select id="jKind"><option value="given">ধার দিলাম · পাওনা</option><option value="taken">ধার নিলাম · দেনা</option></select></label>
           <label class="f">জমা রেখেছেন (রিয়াল)<input type="text" inputmode="decimal" id="jRiyal" placeholder="রিয়াল" autocomplete="off" /></label>
           <label class="f">মন্তব্য<input type="text" id="jNote" placeholder="মন্তব্য" autocomplete="off" /></label>
+          <label class="f">WhatsApp নম্বর<input type="tel" id="jWa" placeholder="+966 / +880" autocomplete="off" /></label>
+          <label class="f">Facebook ID / লিংক<input type="text" id="jFb" placeholder="Facebook" autocomplete="off" /></label>
+          <label class="f">imo নম্বর<input type="tel" id="jImo" placeholder="imo" autocomplete="off" /></label>
         </div>
         <button class="submit" type="submit" id="jSubmit">জমা যোগ করুন</button>
         <button class="cancel-edit" type="button" id="jCancel">সম্পাদনা বাতিল</button>
@@ -492,6 +499,9 @@
           <label class="f">ধরন<select id="lKind"><option value="given">ধার দিলাম · পাওনা</option><option value="taken">ধার নিলাম · দেনা</option></select></label>
           <label class="f">ধারের পরিমাণ (৳)<input type="text" inputmode="decimal" id="lAmount" placeholder="পরিমাণ" autocomplete="off" /></label>
           <label class="f">মন্তব্য<input type="text" id="lNote" placeholder="মন্তব্য" autocomplete="off" /></label>
+          <label class="f">WhatsApp নম্বর<input type="tel" id="lWa" placeholder="+966 / +880" autocomplete="off" /></label>
+          <label class="f">Facebook ID / লিংক<input type="text" id="lFb" placeholder="Facebook" autocomplete="off" /></label>
+          <label class="f">imo নম্বর<input type="tel" id="lImo" placeholder="imo" autocomplete="off" /></label>
         </div>
         <button class="submit" type="submit" id="loanSubmit">ধার যোগ করুন</button>
         <button class="cancel-edit" type="button" id="loanCancel">বাতিল</button>
@@ -635,8 +645,27 @@
   function snapUndo(){ undoSnap={R:JSON.stringify(R),T:JSON.stringify(T)};
     $("undoBar").classList.add("show"); clearTimeout(undoTimer);
     undoTimer=setTimeout(function(){$("undoBar").classList.remove("show");undoSnap=null;},8000); }
-  function shareText(text){
-    if(navigator.share){ navigator.share({text:text}).catch(function(){}); }
+  function normWa(v){ var d=String(v||"").replace(/[০-৯]/g,function(x){return "০১২৩৪৫৬৭৮৯".indexOf(x);}).replace(/\D/g,"");
+    if(d.indexOf("00")===0) d=d.slice(2);
+    if(/^01\d{9}$/.test(d)) d="880"+d.slice(1);
+    else if(/^05\d{8}$/.test(d)) d="966"+d.slice(1);
+    else if(/^5\d{8}$/.test(d)) d="966"+d;
+    else if(/^1\d{9}$/.test(d)) d="880"+d;
+    return (d.length>=10&&d.length<=15)?d:""; }
+  function fbUrl(v){ v=String(v||"").trim(); if(!v) return "";
+    if(/^https?:\/\//i.test(v)) return v;
+    if(/facebook\.com/i.test(v)) return "https://"+v.replace(/^\/+/, "");
+    v=v.replace(/^@/,"").replace(/^\/+|\/+$/g,"");
+    if(/^\d+$/.test(v)) return "https://www.facebook.com/profile.php?id="+v;
+    return "https://www.facebook.com/"+encodeURIComponent(v); }
+  function contactHtml(x){ if(!x) return ""; var out=[];
+    var wa=normWa(x.whatsapp); if(wa) out.push('<a target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>');
+    if(x.facebook) out.push('<a target="_blank" rel="noopener" href="'+esc(fbUrl(x.facebook))+'">Facebook</a>');
+    var imo=normWa(x.imo); if(imo) out.push('<a href="tel:+'+imo+'">imo +'+imo+'</a>');
+    return out.length?'<div class="contact-links">'+out.join("")+'</div>':""; }
+  function shareText(text,person){ var wa=person?normWa(person.whatsapp):"";
+    if(wa) window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(text),"_blank");
+    else if(navigator.share){ navigator.share({text:text}).catch(function(){}); }
     else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
   }
   function loanLeft(l){ if(l.paid) return 0;
@@ -809,7 +838,7 @@
     var old=cEditId?m.customers.filter(function(x){return String(x.id)===String(cEditId);})[0]:null;
     var entry={id:cEditId||uid(),date:$("cDate").value||defaultDate(),name:$("cName").value.trim(),
       riyal:r,received:rec,payments:(old&&old.payments)||[],rate:rate,taka:t,
-      actual:t,note:$("cNote").value.trim(),dueDate:$("cDueDate").value||""};
+      actual:t,note:$("cNote").value.trim(),dueDate:$("cDueDate").value||"",whatsapp:$("cWa").value.trim(),facebook:$("cFb").value.trim(),imo:$("cImo").value.trim()};
     if(cEditId) m.customers=m.customers.map(function(x){return String(x.id)===String(cEditId)?entry:x;});
     else m.customers.unshift(entry);
     R.lastRate=rate;
@@ -819,7 +848,7 @@
     cEditId=null; $("cSubmit").textContent="গ্রাহকের হিসাব যোগ করুন"; $("cCancel").className="cancel-edit";
   });
   function resetCustomerForm(){
-    ["cName","cRiyal","cReceived","cTaka","cNote","cDueDate"].forEach(function(id){ $(id).value=""; });
+    ["cName","cRiyal","cReceived","cTaka","cNote","cDueDate","cWa","cFb","cImo"].forEach(function(id){ $(id).value=""; });
     $("cRate").value=fmtRate(R.lastRate||32.5);
     $("cDate").value=defaultDate();
     customerPreview();
@@ -912,7 +941,7 @@
     if(!(r>0)){ toast("জমার পরিমাণ লিখুন"); return; }
     var old=jEditId?jomaList().filter(function(x){return String(x.id)===String(jEditId);})[0]:null;
     var entry={id:jEditId||uid(),date:$("jDate").value||defaultDate(),
-      name:$("jName").value.trim(),riyal:r,kind:$("jKind").value,note:$("jNote").value.trim(),
+      name:$("jName").value.trim(),riyal:r,kind:$("jKind").value,note:$("jNote").value.trim(),whatsapp:$("jWa").value.trim(),facebook:$("jFb").value.trim(),imo:$("jImo").value.trim(),
       returns:old?(old.returns||[]):[]};
     if(jEditId) R.joma=jomaList().map(function(x){return String(x.id)===String(jEditId)?entry:x;});
     else jomaList().unshift(entry);
@@ -923,7 +952,7 @@
   });
   function resetJomaForm(){
     $("jKind").value="given";
-    ["jName","jRiyal","jNote"].forEach(function(id){ $(id).value=""; });
+    ["jName","jRiyal","jNote","jWa","jFb","jImo"].forEach(function(id){ $(id).value=""; });
     $("jDate").value=defaultDate();
   }
   $("jCancel").addEventListener("click",function(){
@@ -1113,7 +1142,7 @@
   var loanEditId=null;
   function loanFormReset(){
     loanEditId=null;
-    $("lName").value=""; $("lAmount").value=""; $("lKind").value="given"; $("lNote").value=""; $("lDate").value=todayStr();
+    $("lName").value=""; $("lAmount").value=""; $("lKind").value="given"; $("lNote").value=""; $("lWa").value=""; $("lFb").value=""; $("lImo").value=""; $("lDate").value=todayStr();
     $("loanSubmit").textContent="ধার যোগ করুন";
     $("loanCancel").className="cancel-edit";
   }
@@ -1127,14 +1156,14 @@
       var found=false;
       T.loans.forEach(function(l){
         if(String(l.id)===String(loanEditId)){ found=true;
-          l.name=name; l.date=$("lDate").value||todayStr(); l.amount=amt; l.kind=$("lKind").value; l.note=$("lNote").value.trim(); }
+          l.name=name; l.date=$("lDate").value||todayStr(); l.amount=amt; l.kind=$("lKind").value; l.note=$("lNote").value.trim(); l.whatsapp=$("lWa").value.trim(); l.facebook=$("lFb").value.trim(); l.imo=$("lImo").value.trim(); }
       });
       if(!found){ toast("ধারটি পাওয়া যায়নি"); loanFormReset(); return; }
       loanFormReset(); saveT(); render(); toast("ধার সংশোধন হয়েছে");
       return;
     }
     T.loans.push({id:uid(),name:name,date:$("lDate").value||todayStr(),amount:amt,
-      kind:$("lKind").value,note:$("lNote").value.trim(),paid:false,payments:[]});
+      kind:$("lKind").value,note:$("lNote").value.trim(),whatsapp:$("lWa").value.trim(),facebook:$("lFb").value.trim(),imo:$("lImo").value.trim(),paid:false,payments:[]});
     loanFormReset();
     saveT(); render(); toast("ধার যোগ হয়েছে");
   });
@@ -1253,10 +1282,10 @@
         '<div class="name">'+avatar(x.name)+esc(x.name||"গ্রাহক")+'</div>'+
         '<div class="meta">'+fmtDate(x.date)+' · '+fmt(x.riyal)+' রিয়াল × রেট '+fmtRate(x.rate)+
         '<br>'+dueText(x,bakiLeft)+
-        (x.note?'<br>'+esc(x.note):'')+'</div></div>'+
+        (x.note?'<br>'+esc(x.note):'')+'</div>'+contactHtml(x)+'</div>'+
         '<div class="amt"><div class="a1">'+fmtTaka(x.taka)+'</div></div>'+
         (bakiLeft>0?'<button type="button" class="icon-btn wide" data-act="paylater" data-kind="customers" data-id="'+x.id+'">পরে দিলেন</button>':'')+
-        (bakiLeft>0?'<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("আসসালামু আলাইকুম "+(x.name||"")+", আপনার বাকি "+fmt(bakiLeft)+" রিয়াল।")+'">WhatsApp</a>':'')+
+        (bakiLeft>0?'<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/'+normWa(x.whatsapp)+'?text='+encodeURIComponent("আসসালামু আলাইকুম "+(x.name||"")+", আপনার বাকি "+fmt(bakiLeft)+" রিয়াল।")+'">WhatsApp</a>':'')+
         '<button type="button" class="share-btn" data-share="cust" data-id="'+x.id+'">পাঠান</button>'+
         entryButtons("customers",x.id)+'</div>';
     }
@@ -1341,7 +1370,7 @@
         '<div class="name">'+avatar(x.name)+esc(x.name||"নাম নেই")+'</div>'+
         '<div class="meta">'+fmtDate(x.date)+
         '<br>'+(x.kind==="taken"?'ধার নিলাম · দেনা':'ধার দিলাম · পাওনা')+' · '+(leftJ>0?'<span class="c-bad">জমা আছে</span>':'<span class="c-good">জমা শেষ ✅</span>')+
-        (x.note?'<br>'+esc(x.note):'')+'</div></div>'+
+        (x.note?'<br>'+esc(x.note):'')+'</div>'+contactHtml(x)+'</div>'+
         '<div class="amt"><div class="a1">'+fmt(leftJ)+' রিয়াল</div></div>'+
         (leftJ>0?'<button type="button" class="icon-btn wide" data-act="returnjoma" data-kind="joma" data-id="'+x.id+'">ফেরত দিয়েছি</button>':'')+
         '<button type="button" class="share-btn" data-share="joma" data-id="'+x.id+'">পাঠান</button>'+
@@ -1414,7 +1443,7 @@
       .map(function(l){
         return '<div class="entry"><div class="main">'+
           '<div class="name'+(l.paid?" strike":"")+'">'+avatar(l.name)+esc(l.name)+(l.note?" — "+esc(l.note):"")+'</div>'+
-          '<div class="meta">'+fmtDate(l.date)+' · '+(l.kind==="taken"?'ধার নিলাম · দেনা':'ধার দিলাম · পাওনা')+(loanLeft(l)<=0?" · আদায় হয়েছে":" · বাকি "+fmtTaka(loanLeft(l)))+'</div></div>'+
+          '<div class="meta">'+fmtDate(l.date)+' · '+(l.kind==="taken"?'ধার নিলাম · দেনা':'ধার দিলাম · পাওনা')+(loanLeft(l)<=0?" · আদায় হয়েছে":" · বাকি "+fmtTaka(loanLeft(l)))+'</div>'+contactHtml(l)+'</div>'+
           '<div class="amt"><div class="a1">'+fmtTaka(loanLeft(l))+'</div></div>'+
           '<button class="edit-btn" data-tact="edit-loan" data-id="'+esc(l.id)+'" type="button">সম্পাদনা</button>'+
           (loanLeft(l)>0?'<button class="paid-btn" data-tact="partial-loan" data-id="'+esc(l.id)+'" type="button">আংশিক আদায়</button>':'')+
@@ -1490,7 +1519,7 @@
         $("cRiyal").value=item.riyal;
         $("cReceived").value=(item.received==null?item.riyal:item.received);
         $("cRate").value=fmtRate(item.rate); $("cTaka").value=item.taka;
-        $("cNote").value=item.note||""; $("cDueDate").value=item.dueDate||"";
+        $("cNote").value=item.note||""; $("cDueDate").value=item.dueDate||""; $("cWa").value=item.whatsapp||""; $("cFb").value=item.facebook||""; $("cImo").value=item.imo||"";
         $("cSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("cCancel").className="cancel-edit show";
         customerPreview();
         $("sec-r-customer").scrollIntoView({behavior:"smooth"});
@@ -1518,7 +1547,7 @@
       }else if(kind==="joma"){
         jEditId=id;
         $("jName").value=item.name||""; $("jDate").value=item.date; $("jKind").value=item.kind||"given";
-        $("jRiyal").value=item.riyal; $("jNote").value=item.note||"";
+        $("jRiyal").value=item.riyal; $("jNote").value=item.note||""; $("jWa").value=item.whatsapp||""; $("jFb").value=item.facebook||""; $("jImo").value=item.imo||"";
         $("jSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("jCancel").className="cancel-edit show";
         $("sec-r-joma").scrollIntoView({behavior:"smooth"});
       }
@@ -1557,7 +1586,7 @@
       if(!loan){ toast("ধারটি পাওয়া যায়নি"); return; }
       loanEditId=loan.id;
       $("lName").value=loan.name||""; $("lDate").value=loan.date||todayStr(); $("lKind").value=loan.kind||"given";
-      $("lAmount").value=loan.amount; $("lNote").value=loan.note||"";
+      $("lAmount").value=loan.amount; $("lNote").value=loan.note||""; $("lWa").value=loan.whatsapp||""; $("lFb").value=loan.facebook||""; $("lImo").value=loan.imo||"";
       $("loanSubmit").textContent="সংশোধন করে সংরক্ষণ করুন";
       $("loanCancel").className="cancel-edit show";
       $("sec-t-loans").scrollIntoView({behavior:"smooth"});
@@ -1655,16 +1684,16 @@
   });
   document.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest("[data-share]"):null; if(!b) return;
-    var kind=b.getAttribute("data-share"),id=b.getAttribute("data-id"),txt="";
+    var kind=b.getAttribute("data-share"),id=b.getAttribute("data-id"),txt="",person=null;
     if(kind==="cust"){ var x=monthData(monthKey()).customers.filter(function(y){return String(y.id)===String(id);})[0];
-      if(x){ var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0));
+      if(x){ person=x; var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0));
         txt="হিসাব: "+(x.name||"")+"\nপাঠিয়েছি "+fmt(x.riyal)+" রিয়াল, টাকা "+fmtTaka(x.taka)+"\nবাকি "+fmt(Math.max(0,num(x.riyal)-rec))+" রিয়াল"; } }
     else if(kind==="joma"){ var j=jomaList().filter(function(y){return String(y.id)===String(id);})[0];
-      if(j){ var ret=(j.returns||[]).reduce(function(s2,r2){return s2+num(r2.amount);},0);
+      if(j){ person=j; var ret=(j.returns||[]).reduce(function(s2,r2){return s2+num(r2.amount);},0);
         txt="জমা হিসাব: "+(j.name||"")+"\n"+(j.kind==="taken"?"ধার নিলাম · দেনা":"ধার দিলাম · পাওনা")+" "+fmt(Math.max(0,num(j.riyal)-ret))+" রিয়াল"; } }
     else if(kind==="loan"){ var l=T.loans.filter(function(y){return String(y.id)===String(id);})[0];
-      if(l) txt="ধার হিসাব: "+(l.name||"")+"\n"+(l.kind==="taken"?"ধার নিলাম · দেনা":"ধার দিলাম · পাওনা")+" "+fmtTaka(loanLeft(l)); }
-    if(txt) shareText(txt);
+      if(l){ person=l; txt="ধার হিসাব: "+(l.name||"")+"\n"+(l.kind==="taken"?"ধার নিলাম · দেনা":"ধার দিলাম · পাওনা")+" "+fmtTaka(loanLeft(l)); } }
+    if(txt) shareText(txt,person);
   });
   $("sumImageBtn").addEventListener("click",function(){
     var c=computeMonth(), label=MONTHS_BN[curMonth]+" "+curYear;
