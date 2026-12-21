@@ -268,6 +268,10 @@
         <button class="ghost-btn" id="pinSetBtn" type="button" style="flex:1">PIN বসান / বদলান</button>
         <button class="ghost-btn" id="pinOffBtn" type="button" style="flex:1">PIN বন্ধ</button>
       </div><div class="sub" id="pinState" style="margin-top:8px;color:var(--muted)"></div></div>
+    <div class="hcard" style="margin-top:14px"><div class="lbl">অটো হিসাব কার্ড</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="ghost-btn" id="autoMsgBtn" type="button" style="flex:1">অটো কার্ড চালু / বন্ধ</button>
+      </div><div class="sub" id="autoMsgState" style="margin-top:8px;color:var(--muted)"></div></div>
   </div>
 
   <div class="view" id="view-riyal">
@@ -668,6 +672,72 @@
     else if(navigator.share){ navigator.share({text:text}).catch(function(){}); }
     else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
   }
+  function msgWrap(lines){ return "\u{1F319} আসসালামু আলাইকুম\n\nআপনার হিসাব\n"+lines.map(function(r){return r[0]+": "+r[1];}).join("\n")+"\n\nধন্যবাদ \u{1F60A}\n\u{1F6CD}\uFE0F SM Choice Store\n\u{1F310} smchoicestore.netlify.app"; }
+  function custLines(x){ var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0));
+    var baki=Math.max(0,num(x.riyal)-rec);
+    return [["পাঠিয়েছেন",fmt(x.riyal)+" রিয়াল","#f3ead2"],["টাকা পাঠিয়েছি",fmtTaka(x.taka),"#f1d27a"],["পেয়েছি",fmt(Math.min(rec,num(x.riyal)))+" রিয়াল","#7fd8bb"],baki>0?["বাকি",fmt(baki)+" রিয়াল","#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]]; }
+  function jomaLines(j){ var ret=(j.returns||[]).reduce(function(s2,r2){return s2+num(r2.amount);},0);
+    var left=Math.max(0,num(j.riyal)-ret);
+    var lines=[[(j.kind==="taken"?"ধার নিয়েছি":"জমা দিয়েছেন"),fmt(j.riyal)+" রিয়াল","#f3ead2"]];
+    if(ret>0) lines.push(["নিয়েছেন",fmt(ret)+" রিয়াল","#7fd8bb"]);
+    lines.push(left>0?["বাকি",fmt(left)+" রিয়াল","#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]);
+    return lines; }
+  function loanLines(l){ var paid=(l.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0);
+    var left=loanLeft(l);
+    var lines=[[(l.kind==="taken"?"ধার নিয়েছি":"ধার দিয়েছি"),fmtTaka(l.amount),"#f3ead2"]];
+    if(paid>0) lines.push(["আদায়",fmtTaka(paid),"#7fd8bb"]);
+    lines.push(left>0?["বাকি",fmtTaka(left),"#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]);
+    return lines; }
+  function custMsg(x){ return msgWrap(custLines(x)); }
+  function jomaMsg(j){ return msgWrap(jomaLines(j)); }
+  function loanMsg(l){ return msgWrap(loanLines(l)); }
+  function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function hisabCard(lines,personName){
+    var W=1080,H=1460,cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+    var g=cv.getContext("2d");
+    var grad=g.createLinearGradient(0,0,0,H); grad.addColorStop(0,"#0d2b1f"); grad.addColorStop(1,"#071a12");
+    g.fillStyle=grad; g.fillRect(0,0,W,H);
+    g.strokeStyle="#c9a84c"; g.lineWidth=4; rr(g,36,36,W-72,H-72,44); g.stroke();
+    g.textAlign="center";
+    g.fillStyle="#f3ead2"; g.font="bold 62px sans-serif"; g.fillText("\u{1F319} আসসালামু আলাইকুম",W/2,150);
+    g.fillStyle="#f1d27a"; g.font="bold 66px sans-serif"; g.fillText("Sahadat Hossain Shuvo",W/2,248);
+    g.fillStyle="#b9c9bf"; g.font="38px sans-serif"; g.fillText("+966 0533723995 \u00B7 +88 01627647208",W/2,316);
+    g.strokeStyle="rgba(201,168,76,.55)"; g.lineWidth=2; g.beginPath(); g.moveTo(120,366); g.lineTo(W-120,366); g.stroke();
+    g.fillStyle="#f3ead2"; g.font="bold 54px sans-serif"; g.fillText("আপনার হিসাব",W/2,452);
+    if(personName){ g.fillStyle="#7fd8bb"; g.font="44px sans-serif"; g.fillText(personName,W/2,520); }
+    var y=personName?610:570;
+    lines.forEach(function(r){
+      g.fillStyle="rgba(255,255,255,.05)"; rr(g,110,y-72,W-220,118,28); g.fill();
+      g.strokeStyle="rgba(201,168,76,.35)"; g.lineWidth=2; rr(g,110,y-72,W-220,118,28); g.stroke();
+      g.fillStyle="#d8e2da"; g.font="46px sans-serif"; g.textAlign="left"; g.fillText(r[0],160,y+6);
+      g.fillStyle=r[2]||"#f3ead2"; g.font="bold 52px sans-serif"; g.textAlign="right"; g.fillText(r[1],W-160,y+6);
+      g.textAlign="center"; y+=150;
+    });
+    g.fillStyle="#f3ead2"; g.font="50px sans-serif"; g.fillText("ধন্যবাদ \u{1F60A}",W/2,H-210);
+    g.fillStyle="#f1d27a"; g.font="bold 48px sans-serif"; g.fillText("\u{1F6CD}\uFE0F SM Choice Store",W/2,H-128);
+    g.fillStyle="#b9c9bf"; g.font="40px sans-serif"; g.fillText("smchoicestore.netlify.app",W/2,H-66);
+    return cv;
+  }
+  function shareCard(person,lines,text){
+    var cv=hisabCard(lines,person&&person.name?person.name:"");
+    var done=function(blob){
+      if(!blob){ shareText(text,person); return; }
+      var file=null;
+      try{ file=new File([blob],"hisab-card.png",{type:"image/png"}); }catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+        navigator.share({files:[file],text:text}).then(function(){ toast("কার্ড পাঠানো হয়েছে"); })
+          .catch(function(err){ if(err&&err.name==="AbortError") return; downloadBlob(blob,"hisab-card.png"); shareText(text,person); });
+        return;
+      }
+      downloadBlob(blob,"hisab-card.png");
+      toast("কার্ড ছবি ডাউনলোড হয়েছে, WhatsApp-এ ছবিটা পাঠান");
+      shareText(text,person);
+    };
+    if(cv.toBlob) cv.toBlob(done,"image/png"); else shareText(text,person);
+  }
+  function autoMsgOn(){ try{return localStorage.getItem("amar-hisab-auto-msg")!=="off";}catch(e){return true;} }
+  function autoMsg(person,lines,text){ if(!autoMsgOn()||!person) return;
+    if(normWa(person.whatsapp)||normWa(person.imo)||person.facebook) shareCard(person,lines,text); }
   function loanLeft(l){ if(l.paid) return 0;
     var paid=(l.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0);
     return Math.max(0,num(l.amount)-paid); }
@@ -845,6 +915,7 @@
     var wasEdit=!!cEditId;
     saveR(); resetCustomerForm(); render();
     toast(wasEdit?"হিসাব সংশোধন হয়েছে":"গ্রাহকের হিসাব যোগ হয়েছে");
+    autoMsg(entry,custLines(entry),custMsg(entry));
     cEditId=null; $("cSubmit").textContent="গ্রাহকের হিসাব যোগ করুন"; $("cCancel").className="cancel-edit";
   });
   function resetCustomerForm(){
@@ -948,6 +1019,7 @@
     var wasEdit=!!jEditId;
     saveR(); resetJomaForm(); render();
     toast(wasEdit?"হিসাব সংশোধন হয়েছে":"জমা যোগ হয়েছে");
+    autoMsg(entry,jomaLines(entry),jomaMsg(entry));
     jEditId=null; $("jSubmit").textContent="জমা যোগ করুন"; $("jCancel").className="cancel-edit";
   });
   function resetJomaForm(){
@@ -1159,13 +1231,17 @@
           l.name=name; l.date=$("lDate").value||todayStr(); l.amount=amt; l.kind=$("lKind").value; l.note=$("lNote").value.trim(); l.whatsapp=$("lWa").value.trim(); l.facebook=$("lFb").value.trim(); l.imo=$("lImo").value.trim(); }
       });
       if(!found){ toast("ধারটি পাওয়া যায়নি"); loanFormReset(); return; }
+      var editedLoan=T.loans.filter(function(l){return String(l.id)===String(loanEditId);})[0];
       loanFormReset(); saveT(); render(); toast("ধার সংশোধন হয়েছে");
+      if(editedLoan) autoMsg(editedLoan,loanLines(editedLoan),loanMsg(editedLoan));
       return;
     }
-    T.loans.push({id:uid(),name:name,date:$("lDate").value||todayStr(),amount:amt,
-      kind:$("lKind").value,note:$("lNote").value.trim(),whatsapp:$("lWa").value.trim(),facebook:$("lFb").value.trim(),imo:$("lImo").value.trim(),paid:false,payments:[]});
+    var newLoan={id:uid(),name:name,date:$("lDate").value||todayStr(),amount:amt,
+      kind:$("lKind").value,note:$("lNote").value.trim(),whatsapp:$("lWa").value.trim(),facebook:$("lFb").value.trim(),imo:$("lImo").value.trim(),paid:false,payments:[]};
+    T.loans.push(newLoan);
     loanFormReset();
     saveT(); render(); toast("ধার যোগ হয়েছে");
+    autoMsg(newLoan,loanLines(newLoan),loanMsg(newLoan));
   });
   function accountName(id){
     var a=T.accounts.filter(function(x){return String(x.id)===String(id);})[0];
@@ -1684,16 +1760,14 @@
   });
   document.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest("[data-share]"):null; if(!b) return;
-    var kind=b.getAttribute("data-share"),id=b.getAttribute("data-id"),txt="",person=null;
+    var kind=b.getAttribute("data-share"),id=b.getAttribute("data-id"),txt="",person=null,lines=null;
     if(kind==="cust"){ var x=monthData(monthKey()).customers.filter(function(y){return String(y.id)===String(id);})[0];
-      if(x){ person=x; var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0));
-        txt="হিসাব: "+(x.name||"")+"\nপাঠিয়েছি "+fmt(x.riyal)+" রিয়াল, টাকা "+fmtTaka(x.taka)+"\nবাকি "+fmt(Math.max(0,num(x.riyal)-rec))+" রিয়াল"; } }
+      if(x){ person=x; txt=custMsg(x); lines=custLines(x); } }
     else if(kind==="joma"){ var j=jomaList().filter(function(y){return String(y.id)===String(id);})[0];
-      if(j){ person=j; var ret=(j.returns||[]).reduce(function(s2,r2){return s2+num(r2.amount);},0);
-        txt="জমা হিসাব: "+(j.name||"")+"\n"+(j.kind==="taken"?"ধার নিলাম · দেনা":"ধার দিলাম · পাওনা")+" "+fmt(Math.max(0,num(j.riyal)-ret))+" রিয়াল"; } }
+      if(j){ person=j; txt=jomaMsg(j); lines=jomaLines(j); } }
     else if(kind==="loan"){ var l=T.loans.filter(function(y){return String(y.id)===String(id);})[0];
-      if(l){ person=l; txt="ধার হিসাব: "+(l.name||"")+"\n"+(l.kind==="taken"?"ধার নিলাম · দেনা":"ধার দিলাম · পাওনা")+" "+fmtTaka(loanLeft(l)); } }
-    if(txt) shareText(txt,person);
+      if(l){ person=l; txt=loanMsg(l); lines=loanLines(l); } }
+    if(txt&&lines) shareCard(person,lines,txt);
   });
   $("sumImageBtn").addEventListener("click",function(){
     var c=computeMonth(), label=MONTHS_BN[curMonth]+" "+curYear;
@@ -1749,6 +1823,11 @@
     try{localStorage.removeItem("amar-hisab-pin");}catch(e){}
     $("pinLock").classList.remove("show"); pinRefresh(); toast("PIN মুছে ফেলা হয়েছে");
   });
+  function autoMsgRefresh(){ $("autoMsgState").textContent=autoMsgOn()?"অটো কার্ড চালু আছে":"অটো কার্ড বন্ধ আছে"; }
+  $("autoMsgBtn").addEventListener("click",function(){
+    try{localStorage.setItem("amar-hisab-auto-msg",autoMsgOn()?"off":"on");}catch(e){}
+    autoMsgRefresh(); toast(autoMsgOn()?"অটো কার্ড চালু":"অটো কার্ড বন্ধ"); });
+  autoMsgRefresh();
   pinRefresh();
   if(pinStored()) $("pinLock").classList.add("show");
   loadAll();
