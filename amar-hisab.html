@@ -672,28 +672,30 @@
     else if(navigator.share){ navigator.share({text:text}).catch(function(){}); }
     else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
   }
-  function msgWrap(lines){ return "\u{1F319} আসসালামু আলাইকুম\n\nআপনার হিসাব\n"+lines.map(function(r){return r[0]+": "+r[1];}).join("\n")+"\n\nধন্যবাদ \u{1F60A}\n\u{1F6CD}\uFE0F SM Choice Store\n\u{1F310} smchoicestore.netlify.app"; }
+  function msgWrap(lines){ return "\u{1F6CD}\uFE0F SM Choice Store\n\u{1F310} https://smchoicestore.netlify.app\n\u{1F4D8} https://facebook.com/61578386005035"; }
   function custLines(x){ var rec=(x.received==null?num(x.riyal):num(x.received))+((x.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0));
     var baki=Math.max(0,num(x.riyal)-rec);
-    return [["পাঠিয়েছেন",fmt(x.riyal)+" রিয়াল","#f3ead2"],["টাকা পাঠিয়েছি",fmtTaka(x.taka),"#f1d27a"],["পেয়েছি",fmt(Math.min(rec,num(x.riyal)))+" রিয়াল","#7fd8bb"],baki>0?["বাকি",fmt(baki)+" রিয়াল","#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]]; }
+    return [["পাঠিয়েছেন",fmt(x.riyal)+" রিয়াল","#f3ead2"],["টাকা পাঠিয়েছি",fmtTaka(x.taka),"#f1d27a"],["পেয়েছি",fmt(Math.min(rec,num(x.riyal)))+" রিয়াল","#7fd8bb"],baki>0?["বাকি আছে",fmt(baki)+" রিয়াল","#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]]; }
   function jomaLines(j){ var ret=(j.returns||[]).reduce(function(s2,r2){return s2+num(r2.amount);},0);
     var left=Math.max(0,num(j.riyal)-ret);
     var lines=[[(j.kind==="taken"?"ধার নিয়েছি":"জমা দিয়েছেন"),fmt(j.riyal)+" রিয়াল","#f3ead2"]];
     if(ret>0) lines.push(["নিয়েছেন",fmt(ret)+" রিয়াল","#7fd8bb"]);
-    lines.push(left>0?["বাকি",fmt(left)+" রিয়াল","#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]);
+    if(j.kind==="taken"){ lines.push(left>0?["ধার নিয়েছি",fmt(left)+" রিয়াল বাকি","#f0a08a"]:["ধার নিয়েছি","শোধ হয়েছে \u2705","#7fd8bb"]); }
+    else { lines.push(left>0?["জমা আছে",fmt(left)+" রিয়াল","#f0a08a"]:["জমা","শেষ \u2705","#7fd8bb"]); }
     return lines; }
   function loanLines(l){ var paid=(l.payments||[]).reduce(function(s2,p2){return s2+num(p2.amount);},0);
     var left=loanLeft(l);
     var lines=[[(l.kind==="taken"?"ধার নিয়েছি":"ধার দিয়েছি"),fmtTaka(l.amount),"#f3ead2"]];
     if(paid>0) lines.push(["আদায়",fmtTaka(paid),"#7fd8bb"]);
-    lines.push(left>0?["বাকি",fmtTaka(left),"#f0a08a"]:["বাকি","নেই \u2705","#7fd8bb"]);
+    if(l.kind==="taken"){ lines.push(left>0?["ধার নিয়েছি",fmtTaka(left)+" বাকি","#f0a08a"]:["ধার নিয়েছি","শোধ হয়েছে \u2705","#7fd8bb"]); }
+    else { lines.push(left>0?["পাওনা আছে",fmtTaka(left),"#f0a08a"]:["পাওনা","শেষ \u2705","#7fd8bb"]); }
     return lines; }
   function custMsg(x){ return msgWrap(custLines(x)); }
   function jomaMsg(j){ return msgWrap(jomaLines(j)); }
   function loanMsg(l){ return msgWrap(loanLines(l)); }
   function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
   function hisabCard(lines,personName){
-    var W=1080,H=1460,cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+    var W=1080,H=Math.max(1460,980+lines.length*150),cv=document.createElement("canvas"); cv.width=W; cv.height=H;
     var g=cv.getContext("2d");
     var grad=g.createLinearGradient(0,0,0,H); grad.addColorStop(0,"#0d2b1f"); grad.addColorStop(1,"#071a12");
     g.fillStyle=grad; g.fillRect(0,0,W,H);
@@ -703,9 +705,12 @@
     g.fillStyle="#f1d27a"; g.font="bold 66px sans-serif"; g.fillText("Sahadat Hossain Shuvo",W/2,248);
     g.fillStyle="#b9c9bf"; g.font="38px sans-serif"; g.fillText("+966 0533723995 \u00B7 +88 01627647208",W/2,316);
     g.strokeStyle="rgba(201,168,76,.55)"; g.lineWidth=2; g.beginPath(); g.moveTo(120,366); g.lineTo(W-120,366); g.stroke();
-    g.fillStyle="#f3ead2"; g.font="bold 54px sans-serif"; g.fillText("আপনার হিসাব",W/2,452);
-    if(personName){ g.fillStyle="#7fd8bb"; g.font="44px sans-serif"; g.fillText(personName,W/2,520); }
-    var y=personName?610:570;
+    g.fillStyle="#b9c9bf"; g.font="42px sans-serif"; g.fillText("আপনার হিসাব",W/2,440);
+    if(personName){ var nfs=personName.length>22?48:(personName.length>15?58:70);
+      g.fillStyle="rgba(201,168,76,.16)"; rr(g,110,472,W-220,104,52); g.fill();
+      g.strokeStyle="#c9a84c"; g.lineWidth=3; rr(g,110,472,W-220,104,52); g.stroke();
+      g.fillStyle="#f1d27a"; g.font="bold "+nfs+"px sans-serif"; g.fillText(personName,W/2,472+52+nfs*0.36); }
+    var y=personName?668:570;
     lines.forEach(function(r){
       g.fillStyle="rgba(255,255,255,.05)"; rr(g,110,y-72,W-220,118,28); g.fill();
       g.strokeStyle="rgba(201,168,76,.35)"; g.lineWidth=2; rr(g,110,y-72,W-220,118,28); g.stroke();
