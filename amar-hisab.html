@@ -334,6 +334,7 @@
     <section class="page" id="sec-r-own">
       <h2><span class="dot"></span>নিজের অ্যাকাউন্টে পাঠানো</h2>
       <form id="ownForm">
+        <div class="fchips" id="oSrcChips"><button type="button" data-osrc="customer" class="on">কাস্টমারের টাকা</button><button type="button" data-osrc="own">আমার নিজের টাকা (বেতন)</button></div>
         <div class="grid">
           <label class="f">তারিখ<input type="date" id="oDate" /></label>
           <label class="f">পাঠিয়েছি (রিয়াল)<input type="text" inputmode="decimal" id="oRiyal" placeholder="রিয়াল" autocomplete="off" /></label>
@@ -346,6 +347,7 @@
         <button class="submit" type="submit" id="oSubmit">পাঠানোর হিসাব যোগ করুন</button>
         <button class="cancel-edit" type="button" id="oCancel">সম্পাদনা বাতিল</button>
       </form>
+      <div class="mini-grid five" id="oSummary" style="margin:4px 0 12px"></div>
       <div class="list-title" id="oListTitle">এই মাসে নিজের অ্যাকাউন্টে পাঠানো</div>
       <div id="oList"></div>
       <div class="total-row"><span>নিজের অ্যাকাউন্টে মোট এসেছে</span><span id="oTotal">৳ 0</span></div>
@@ -353,11 +355,14 @@
 
     <section class="page" id="sec-r-profit">
       <h2><span class="dot"></span>লাভের হিসাব</h2>
-      <div class="sum-row"><span class="k">নিজের অ্যাকাউন্টে পাঠানো টাকা</span><span class="v sky" id="pOwnTaka">৳ 0</span></div>
-      <div class="sum-row"><span class="k">প্রণোদনা</span><span class="v mint" id="pIncentive">৳ 0</span></div>
-      <div class="sum-row"><span class="k">নিজের অ্যাকাউন্টে মোট এসেছে</span><span class="v" id="pOwnReceived">৳ 0</span></div>
+      <div class="sum-row"><span class="k">কাস্টমারের টাকা জমা</span><span class="v sky" id="pOwnTaka">৳ 0</span></div>
+      <div class="sum-row"><span class="k">কাস্টমারের প্রণোদনা</span><span class="v mint" id="pIncentive">৳ 0</span></div>
+      <div class="sum-row"><span class="k">কাস্টমারের টাকা মোট এসেছে</span><span class="v" id="pOwnReceived">৳ 0</span></div>
       <div class="sum-row"><span class="k">গ্রাহকদের মোট দিয়েছি</span><span class="v peach" id="pPaid">৳ 0</span></div>
       <div class="sum-row"><span class="k">মোট লাভ</span><span class="v mint" id="pProfit">৳ 0</span></div>
+      <div class="sum-row"><span class="k">আমার নিজের টাকা জমা</span><span class="v sky" id="pMyTaka">৳ 0</span></div>
+      <div class="sum-row"><span class="k">নিজের প্রণোদনা</span><span class="v mint" id="pMyIncentive">৳ 0</span></div>
+      <div class="sum-row"><span class="k">মোট প্রণোদনা</span><span class="v mint" id="pTotalIncentive">৳ 0</span></div>
       <div class="graph" id="profitGraph"></div>
     </section>
 
@@ -761,7 +766,9 @@
   function computeMonth(){
     var m=monthData(monthKey()), conv=m.convRate||32.5;
     var c={count:m.customers.length,riyalSent:0,received:0,baki:0,paid:0,
-           ownRiyal:0,ownTaka:0,incentive:0,ownReceived:0,profit:0,conv:conv};
+           ownRiyal:0,ownTaka:0,incentive:0,ownReceived:0,profit:0,conv:conv,
+           custRiyal:0,custTaka:0,custIncentive:0,custReceived:0,
+           myRiyal:0,myTaka:0,myIncentive:0,myReceived:0,totalIncentive:0,totalReceived:0};
     m.customers.forEach(function(x){
       c.riyalSent+=num(x.riyal); c.paid+=num(x.taka);
       var rec=(x.received==null?num(x.riyal):num(x.received))+
@@ -770,12 +777,19 @@
       c.baki+=Math.max(0,num(x.riyal)-rec);
     });
     m.own.forEach(function(x){
-      c.ownRiyal+=num(x.riyal); c.ownTaka+=num(x.taka);
-      c.incentive+=Math.round(num(x.taka)*(x.pct==null?2.5:num(x.pct))/100);
+      var inc=Math.round(num(x.taka)*(x.pct==null?2.5:num(x.pct))/100);
+      c.ownRiyal+=num(x.riyal);
+      if(x.src==="own"){ c.myRiyal+=num(x.riyal); c.myTaka+=num(x.taka); c.myIncentive+=inc; }
+      else { c.custRiyal+=num(x.riyal); c.custTaka+=num(x.taka); c.custIncentive+=inc; }
     });
-    c.paid=Math.round(c.paid); c.ownTaka=Math.round(c.ownTaka);
-    c.ownReceived=c.ownTaka+c.incentive;
-    c.profit=c.ownReceived-c.paid;
+    c.paid=Math.round(c.paid);
+    c.custTaka=Math.round(c.custTaka); c.myTaka=Math.round(c.myTaka);
+    c.custReceived=c.custTaka+c.custIncentive;
+    c.myReceived=c.myTaka+c.myIncentive;
+    c.totalIncentive=c.custIncentive+c.myIncentive;
+    c.totalReceived=c.custReceived+c.myReceived;
+    c.ownTaka=c.custTaka; c.incentive=c.custIncentive; c.ownReceived=c.custReceived;
+    c.profit=c.custReceived-c.paid;
     c.salary=sumSE(m.salary,conv,1.025);
     c.expense=sumSE(m.expense,conv);
     c.expDeshe=c.expense.takaPart;
@@ -938,7 +952,13 @@
     $("cSubmit").textContent="গ্রাহকের হিসাব যোগ করুন"; $("cCancel").className="cancel-edit";
   });
 
-  var oEditId=null;
+  var oEditId=null,oSrc="customer";
+  function setOwnSrc(v){ oSrc=(v==="own"?"own":"customer");
+    var bs=$("oSrcChips").querySelectorAll("button");
+    for(var i=0;i<bs.length;i++) bs[i].className=(bs[i].getAttribute("data-osrc")===oSrc?"on":""); }
+  $("oSrcChips").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-osrc]"):null; if(!b) return;
+    setOwnSrc(b.getAttribute("data-osrc")); });
   function ownPreview(){
     var r=parseNum($("oRiyal").value),rate=parseNum($("oRate").value),
         t=parseNum($("oTaka").value),pct=parseNum($("oPct").value);
@@ -959,7 +979,7 @@
     if(!(r>0)||!(t>0)){ toast("রিয়াল ও টাকার পরিমাণ লিখুন"); return; }
     if(!(rate>0)) rate=t/r;
     if(!(pct>=0)) pct=2.5;
-    var entry={id:oEditId||uid(),date:$("oDate").value||defaultDate(),
+    var entry={id:oEditId||uid(),date:$("oDate").value||defaultDate(),src:oSrc,
       riyal:r,rate:rate,taka:t,pct:pct,note:$("oNote").value.trim()};
     var m=monthData(monthKey());
     if(oEditId) m.own=m.own.map(function(x){return String(x.id)===String(oEditId)?entry:x;});
@@ -971,6 +991,7 @@
     oEditId=null; $("oSubmit").textContent="পাঠানোর হিসাব যোগ করুন"; $("oCancel").className="cancel-edit";
   });
   function resetOwnForm(){
+    setOwnSrc("customer");
     ["oRiyal","oTaka","oNote"].forEach(function(id){ $(id).value=""; });
     $("oRate").value=fmtRate(R.lastRate||32.5);
     $("oPct").value="2.5";
@@ -1312,9 +1333,12 @@
     $("heroProfit").className="big"+(c.profit<0?" neg":"");
     $("chipOwnReceived").textContent=fmtTaka(c.ownReceived);
     $("chipPaid").textContent=fmtTaka(c.paid);
-    $("pOwnTaka").textContent=fmtTaka(c.ownTaka);
-    $("pIncentive").textContent=fmtTaka(c.incentive);
-    $("pOwnReceived").textContent=fmtTaka(c.ownReceived);
+    $("pOwnTaka").textContent=fmtTaka(c.custTaka);
+    $("pIncentive").textContent=fmtTaka(c.custIncentive);
+    $("pOwnReceived").textContent=fmtTaka(c.custReceived);
+    $("pMyTaka").textContent=fmtTaka(c.myReceived);
+    $("pMyIncentive").textContent=fmtTaka(c.myIncentive);
+    $("pTotalIncentive").textContent=fmtTaka(c.totalIncentive);
     $("pPaid").textContent=fmtTaka(c.paid);
     $("pProfit").textContent=fmtTaka(c.profit);
     $("pProfit").className="v "+(c.profit<0?"peach":"mint");
@@ -1341,8 +1365,13 @@
       '<div class="hcard"><div class="lbl">আজ পাঠিয়েছি</div><div class="val">'+fmtTaka(tPaid)+'</div></div>'+
       '<div class="hcard"><div class="lbl">আজ খরচ</div><div class="val">'+fmtTaka(Math.round(tExp))+'</div></div>'+
       '<div class="hcard"><div class="lbl">মোট বাকি</div><div class="val">'+fmt(c.baki)+' রিয়াল</div></div>';
-    $("homeMonthSummary").innerHTML='<div class="sum-row"><span class="k">লাভ</span><span class="v mint">'+fmtTaka(c.profit)+'</span></div>'+
-      '<div class="sum-row"><span class="k">গ্রাহকদের দিয়েছি</span><span class="v peach">'+fmtTaka(c.paid)+'</span></div>'+
+    $("homeMonthSummary").innerHTML='<div class="sum-row"><span class="k">বেতন</span><span class="v mint">'+fmtTaka(c.salary.taka)+'</span></div>'+
+      '<div class="sum-row"><span class="k">আমার ব্যাংকে আছে</span><span class="v">'+fmtTaka(takaTotalAtMonthEnd())+'</span></div>'+
+      '<div class="sum-row"><span class="k">কাস্টমারকে পাঠাইছি</span><span class="v peach">'+fmtTaka(c.paid)+'</span></div>'+
+      '<div class="sum-row"><span class="k">কাস্টমারের টাকা জমা</span><span class="v sky">'+fmtTaka(c.custReceived)+'</span></div>'+
+      '<div class="sum-row"><span class="k">আমার নিজের টাকা জমা</span><span class="v sky">'+fmtTaka(c.myReceived)+'</span></div>'+
+      '<div class="sum-row"><span class="k">প্রণোদনা</span><span class="v mint">'+fmtTaka(c.totalIncentive)+'</span></div>'+
+      '<div class="sum-row"><span class="k">লাভ</span><span class="v '+(c.profit<0?"peach":"mint")+'">'+fmtTaka(c.profit)+'</span></div>'+
       '<div class="sum-row"><span class="k">খরচ</span><span class="v peach">'+fmtTaka(c.expense.taka)+'</span></div>';
     var topMap={};
     m.customers.forEach(function(x){var kk=normName(x.name); if(!topMap[kk])topMap[kk]={name:x.name||"গ্রাহক",riyal:0,taka:0}; topMap[kk].riyal+=num(x.riyal); topMap[kk].taka+=num(x.taka);});
@@ -1404,7 +1433,7 @@
     m.own.forEach(function(x){
       var inc=Math.round(num(x.taka)*(x.pct==null?2.5:num(x.pct))/100);
       oHtml+='<div class="entry"><div class="main">'+
-        '<div class="name">নিজের অ্যাকাউন্টে</div>'+
+        '<div class="name">'+(x.src==="own"?"আমার নিজের টাকা":"কাস্টমারের টাকা")+'</div>'+
         '<div class="meta">'+fmtDate(x.date)+' · '+fmt(x.riyal)+' রিয়াল × রেট '+fmtRate(x.rate)+
         (x.note?'<br>'+esc(x.note):'')+'</div></div>'+
         '<div class="amt"><div class="a1">'+fmtTaka(Math.round(num(x.taka))+inc)+'</div>'+
@@ -1412,7 +1441,11 @@
         entryButtons("own",x.id)+'</div>';
     });
     $("oList").innerHTML=oHtml||'<div class="empty">এই মাসে নিজের অ্যাকাউন্টে পাঠানোর হিসাব নেই।</div>';
-    $("oTotal").textContent=fmtTaka(c.ownReceived);
+    $("oSummary").innerHTML=
+      '<div class="mini"><div class="lbl">কাস্টমারের টাকা জমা</div><div class="val sky">'+fmtTaka(c.custReceived)+'</div></div>'+
+      '<div class="mini"><div class="lbl">আমার নিজের টাকা জমা</div><div class="val sky">'+fmtTaka(c.myReceived)+'</div></div>'+
+      '<div class="mini"><div class="lbl">প্রণোদনা</div><div class="val mint">'+fmtTaka(c.totalIncentive)+'</div></div>';
+    $("oTotal").textContent=fmtTaka(c.totalReceived);
 
     var seItems=[];
     m.salary.forEach(function(x){ seItems.push({kind:"salary",x:x}); });
@@ -1541,13 +1574,15 @@
     var bdLeft=takaTotalAtMonthEnd();
     var rows=[
       ["মোট রিয়াল দেশে পাঠিয়েছি",fmt(c.ownRiyal)+" রিয়াল","sky"],
-      ["নিজের অ্যাকাউন্টে মোট এসেছে",fmtTaka(c.ownReceived),""],
-      ["গ্রাহকদের মোট টাকা দিয়েছি",fmtTaka(c.paid),"peach"],
+      ["কাস্টমারের টাকা জমা",fmtTaka(c.custReceived),"sky"],
+      ["আমার নিজের টাকা জমা",fmtTaka(c.myReceived),"sky"],
+      ["প্রণোদনা",fmtTaka(c.totalIncentive),"mint"],
+      ["কাস্টমারকে পাঠাইছি",fmtTaka(c.paid),"peach"],
       ["মোট বেতন",fmtTaka(c.salary.taka),"mint"],
       ["দেশে খরচ",fmtTaka(c.expDeshe),"peach"],
       ["বিদেশে খরচ",fmt(c.expBideshe)+" রিয়াল","peach"],
       ["মোট লাভ",fmtTaka(c.profit),c.profit<0?"peach":"mint"],
-      ["বাংলাদেশের অ্যাকাউন্টে থাকল",fmtTaka(bdLeft),""],
+      ["আমার ব্যাংকে আছে",fmtTaka(bdLeft),""],
       ["সৌদিতে রিয়াল থাকল",fmt(c.saudiRiyal)+" রিয়াল","sky"]
     ];
     $("sumGrid").innerHTML=rows.map(function(r){
@@ -1614,6 +1649,7 @@
         $("oDate").value=item.date; $("oRiyal").value=item.riyal;
         $("oRate").value=fmtRate(item.rate); $("oTaka").value=item.taka;
         $("oPct").value=fmtRate(item.pct==null?2.5:item.pct); $("oNote").value=item.note||"";
+        setOwnSrc(item.src);
         $("oSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("oCancel").className="cancel-edit show";
         ownPreview();
         $("sec-r-own").scrollIntoView({behavior:"smooth"});
@@ -1782,13 +1818,15 @@
   $("sumImageBtn").addEventListener("click",function(){
     var c=computeMonth(), label=MONTHS_BN[curMonth]+" "+curYear;
     var rows=[["মোট রিয়াল দেশে পাঠিয়েছি",fmt(c.ownRiyal)+" রিয়াল"],
-      ["নিজের অ্যাকাউন্টে মোট এসেছে",fmtTaka(c.ownReceived)],
-      ["গ্রাহকদের মোট টাকা দিয়েছি",fmtTaka(c.paid)],
+      ["কাস্টমারের টাকা জমা",fmtTaka(c.custReceived)],
+      ["আমার নিজের টাকা জমা",fmtTaka(c.myReceived)],
+      ["প্রণোদনা",fmtTaka(c.totalIncentive)],
+      ["কাস্টমারকে পাঠাইছি",fmtTaka(c.paid)],
       ["মোট বেতন",fmtTaka(c.salary.taka)],
       ["নিজের খরচ",fmtTaka(c.expense.taka)],
       ["মোট লাভ",fmtTaka(c.profit)],
       ["মোট বাকি",fmt(c.baki)+" রিয়াল"],
-      ["বাংলাদেশের অ্যাকাউন্টে থাকল",fmtTaka(takaTotalAtMonthEnd())],
+      ["আমার ব্যাংকে আছে",fmtTaka(takaTotalAtMonthEnd())],
       ["সৌদিতে রিয়াল থাকল",fmt(c.saudiRiyal)+" রিয়াল"]];
     var cv=document.createElement("canvas"); cv.width=900; cv.height=140+rows.length*64+50;
     var g=cv.getContext("2d");
