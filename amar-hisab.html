@@ -252,11 +252,11 @@
     <button class="ghost-btn" id="homeBackupBtn" type="button" style="width:100%;margin-top:12px">ব্যাকআপ ডাউনলোড</button>
     <button class="big-btn" id="goRiyal" type="button">
       <div class="t">রিয়াল হিসাব</div>
-      <div class="s">গ্রাহক · নিজের অ্যাকাউন্ট · বেতন ও খরচ · জমা</div>
+      <div class="s">গ্রাহক · নিজের অ্যাকাউন্ট · বেতন ও রিয়াল খরচ · জমা</div>
     </button>
     <button class="big-btn" id="goTaka" type="button">
       <div class="t">টাকার হিসাব</div>
-      <div class="s">অ্যাকাউন্টসমূহ · মাসের হিসাব · বন্ধুদের ধার</div>
+      <div class="s">অ্যাকাউন্টসমূহ · মাসের হিসাব · টাকার খরচ · বন্ধুদের ধার</div>
     </button>
     <button class="big-btn summary" id="goSummary" type="button">
       <div class="t">মাস শেষের মোট হিসাব</div>
@@ -373,17 +373,20 @@
           <label class="f">ধরন
             <select id="sKind">
               <option value="salary">বেতন</option>
-              <option value="expense">খরচ</option>
+              <option value="expense">রিয়াল খরচ</option>
             </select>
           </label>
           <label class="f">তারিখ<input type="date" id="sDate" /></label>
           <label class="f">বিবরণ<input type="text" id="sDesc" placeholder="বিবরণ" autocomplete="off" /></label>
           <label class="f">পরিমাণ<input type="text" inputmode="decimal" id="sAmount" placeholder="পরিমাণ" autocomplete="off" /></label>
-          <label class="f full">মুদ্রা
+          <label class="f">মুদ্রা
             <select id="sCurrency">
-              <option value="riyal">রিয়াল (বিদেশে)</option>
-              <option value="taka">টাকা (দেশে)</option>
+              <option value="riyal">রিয়াল</option>
+              <option value="taka">টাকা</option>
             </select>
+          </label>
+          <label class="f" id="sCatWrap" style="display:none">খরচের কারণ
+            <select id="sCat"><option value="খাবার">খাবার</option><option value="রুম ভাড়া">রুম ভাড়া</option><option value="মোবাইল/ইন্টারনেট">মোবাইল/ইন্টারনেট</option><option value="দেশে খরচ">দেশে খরচ</option><option value="অন্যান্য" selected>অন্যান্য</option></select>
           </label>
         </div>
         <button class="submit" type="submit" id="sSubmit">যোগ করুন</button>
@@ -397,6 +400,7 @@
       <div class="list-title" id="sListTitle">এই মাসের বেতন ও খরচ</div>
       <div class="mini-grid" id="expSplit" style="grid-template-columns:1fr 1fr;margin:4px 0 12px"></div>
       <div class="mini-grid five" id="sSummary" style="margin:4px 0 12px"></div>
+      <div class="list-title">খাত অনুযায়ী রিয়াল খরচ</div><div class="mini-grid five" id="sCatSummary" style="margin:4px 0 12px"></div>
       <div id="sList"></div>
       <div class="total-row"><span>বেতন থেকে অবশিষ্ট</span><span id="sTotal">৳ 0</span></div>
     </section>
@@ -445,6 +449,7 @@
     <nav class="tabs" id="tTabs" aria-label="টাকার হিসাবের বিভাগ">
       <a href="#sec-t-accounts" data-tsec="sec-t-accounts">অ্যাকাউন্টসমূহ</a>
       <a href="#sec-t-month" data-tsec="sec-t-month">এই মাসের হিসাব</a>
+      <a href="#sec-t-expense" data-tsec="sec-t-expense">টাকার খরচ</a>
       <a href="#sec-t-loans" data-tsec="sec-t-loans">বন্ধুদের ধার</a>
       <a href="#sec-t-backup" data-tsec="sec-t-backup">ব্যাকআপ</a>
     </nav>
@@ -494,6 +499,25 @@
       <div class="fchips" id="bankFilter"></div>
       <div class="fchips" id="entryPeriod"><button type="button" data-eperiod="month" class="on">এই মাস</button><button type="button" data-eperiod="week">এই সপ্তাহ</button><button type="button" data-eperiod="today">আজ</button></div>
       <div id="entryList"></div>
+    </section>
+
+    <section class="page" id="sec-t-expense">
+      <h2><span class="dot"></span>টাকার খরচ</h2>
+      <form id="takaExpForm">
+        <div class="grid">
+          <label class="f">তারিখ<input type="date" id="teDate" /></label>
+          <label class="f">বিবরণ<input type="text" id="teDesc" placeholder="বিবরণ" autocomplete="off" /></label>
+          <label class="f">পরিমাণ (৳)<input type="text" inputmode="decimal" id="teAmount" placeholder="পরিমাণ" autocomplete="off" /></label>
+          <label class="f">খরচের কারণ<select id="teCat"><option value="খাবার">খাবার</option><option value="রুম ভাড়া">রুম ভাড়া</option><option value="মোবাইল/ইন্টারনেট">মোবাইল/ইন্টারনেট</option><option value="দেশে খরচ">দেশে খরচ</option><option value="অন্যান্য" selected>অন্যান্য</option></select></label>
+        </div>
+        <button class="submit" type="submit" id="teSubmit">টাকার খরচ যোগ করুন</button>
+        <button class="cancel-edit" type="button" id="teCancel">সম্পাদনা বাতিল</button>
+      </form>
+      <div class="list-title" id="teListTitle">এই মাসের টাকার খরচ</div>
+      <div class="mini-grid five" id="teSummary" style="margin:4px 0 12px"></div>
+      <div class="list-title">খাত অনুযায়ী টাকা খরচ</div><div class="mini-grid five" id="teCatSummary" style="margin:4px 0 12px"></div>
+      <div id="teList"></div>
+      <div class="total-row"><span>বেতন থেকে অবশিষ্ট</span><span id="teTotal">৳ 0</span></div>
     </section>
 
     <section class="page" id="sec-t-loans">
@@ -794,8 +818,36 @@
     c.expense=sumSE(m.expense,conv);
     c.expDeshe=c.expense.takaPart;
     c.expBideshe=c.expense.riyal;
+    c.expRiyalTaka=Math.round(c.expBideshe*conv);
+    c.left=c.salary.taka-c.expense.taka;
+    c.expPct=c.salary.taka>0?Math.round(c.expense.taka/c.salary.taka*100):0;
+    c.leftPct=c.salary.taka>0?Math.round(c.left/c.salary.taka*100):0;
+    c.catTotals={};
+    m.expense.forEach(function(x){
+      var cat=x.cat||"অন্যান্য";
+      if(!c.catTotals[cat]) c.catTotals[cat]={riyal:0,taka:0};
+      if(x.currency==="riyal") c.catTotals[cat].riyal+=num(x.amount);
+      else c.catTotals[cat].taka+=num(x.amount);
+    });
     c.saudiRiyal=c.salary.riyal+c.received-c.ownRiyal-c.expBideshe;
     return c;
+  }
+  var EXP_CATS=["খাবার","রুম ভাড়া","মোবাইল/ইন্টারনেট","দেশে খরচ","অন্যান্য"];
+  function catSummaryHtml(c,currency){
+    return EXP_CATS.map(function(cat){
+      var t=c.catTotals[cat]||{riyal:0,taka:0};
+      var v=currency==="riyal"?fmt(t.riyal)+" রিয়াল":fmtTaka(t.taka);
+      return '<div class="mini"><div class="lbl">'+cat+'</div><div class="val peach">'+v+'</div></div>';
+    }).join("");
+  }
+  function todayExpense(){
+    var td=todayStr(), mm=R.months[td.slice(0,7)];
+    var out={riyal:0,taka:0};
+    if(mm&&Array.isArray(mm.expense)) mm.expense.forEach(function(x){
+      if(x.date!==td) return;
+      if(x.currency==="riyal") out.riyal+=num(x.amount); else out.taka+=num(x.amount);
+    });
+    return out;
   }
   function takaBalanceAt(accountId,uptoKey,inclusive){
     var a=T.accounts.filter(function(x){return String(x.id)===String(accountId);})[0];
@@ -873,13 +925,14 @@
     $("heroLbl").textContent=label+" — মোট লাভ";
     $("cListTitle").textContent=label+"-এর গ্রাহক";
     $("oListTitle").textContent=label+"-এ নিজের অ্যাকাউন্টে পাঠানো";
-    $("sListTitle").textContent=label+"-এর বেতন ও খরচ";
+    $("sListTitle").textContent=label+"-এর বেতন ও রিয়াল খরচ";
+    $("teListTitle").textContent=label+"-এর টাকার খরচ";
     $("monthTitle").textContent=label+"-এর হিসাব";
     $("sumTitle").textContent=label+" — মাস শেষের মোট হিসাব";
   }
   function setMonth(yy,mm){
     curYear=yy; curMonth=mm;
-    ["cDate","oDate","sDate","jDate"].forEach(function(id){ $(id).value=defaultDate(); });
+    ["cDate","oDate","sDate","jDate","teDate"].forEach(function(id){ $(id).value=defaultDate(); });
     cancelAllEdits(); syncMonthUI(); render(); var w=document.querySelector(".wrap"); if(w){w.classList.remove("month-pulse"); void w.offsetWidth; w.classList.add("month-pulse");}
   }
   monthSel.addEventListener("change",function(){ setMonth(curYear,parseInt(monthSel.value,10)); });
@@ -1004,13 +1057,22 @@
   });
 
   var sEditId=null,sEditKind=null;
+  function syncSalaryForm(){
+    var isExp=$("sKind").value==="expense";
+    if(isExp){ $("sCurrency").value="riyal"; }
+    $("sCurrency").disabled=isExp;
+    $("sCatWrap").style.display=isExp?"":"none";
+  }
+  $("sKind").addEventListener("change",syncSalaryForm);
   $("salaryForm").addEventListener("submit",function(e){
     e.preventDefault();
     var amt=parseNum($("sAmount").value);
     if(!(amt>0)){ toast("পরিমাণ লিখুন"); return; }
     var kind=$("sKind").value;
     var entry={id:sEditId||uid(),date:$("sDate").value||defaultDate(),
-      desc:$("sDesc").value.trim(),amount:amt,currency:$("sCurrency").value};
+      desc:$("sDesc").value.trim(),amount:amt,
+      currency:kind==="expense"?"riyal":$("sCurrency").value,
+      cat:kind==="expense"?$("sCat").value:""};
     var m=monthData(monthKey());
     if(sEditId&&sEditKind&&sEditKind!==kind){
       m[sEditKind]=m[sEditKind].filter(function(x){return String(x.id)!==String(sEditId);});
@@ -1025,7 +1087,29 @@
   });
   function resetSalaryForm(){
     $("sDesc").value=""; $("sAmount").value=""; $("sDate").value=defaultDate();
+    $("sCat").value="অন্যান্য"; syncSalaryForm();
   }
+  var teEditId=null;
+  function resetTakaExpForm(){
+    teEditId=null;
+    $("teDesc").value=""; $("teAmount").value=""; $("teDate").value=defaultDate();
+    $("teCat").value="অন্যান্য";
+    $("teSubmit").textContent="টাকার খরচ যোগ করুন"; $("teCancel").className="cancel-edit";
+  }
+  $("takaExpForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var amt=parseNum($("teAmount").value);
+    if(!(amt>0)){ toast("পরিমাণ লিখুন"); return; }
+    var entry={id:teEditId||uid(),date:$("teDate").value||defaultDate(),
+      desc:$("teDesc").value.trim(),amount:amt,currency:"taka",cat:$("teCat").value};
+    var m=monthData(monthKey());
+    if(teEditId) m.expense=m.expense.map(function(x){return String(x.id)===String(teEditId)?entry:x;});
+    else m.expense.unshift(entry);
+    var wasEdit=!!teEditId;
+    saveR(); resetTakaExpForm(); render();
+    toast(wasEdit?"হিসাব সংশোধন হয়েছে":"টাকার খরচ যোগ হয়েছে");
+  });
+  $("teCancel").addEventListener("click",resetTakaExpForm);
   $("sCancel").addEventListener("click",function(){
     sEditId=null; sEditKind=null; resetSalaryForm();
     $("sSubmit").textContent="যোগ করুন"; $("sCancel").className="cancel-edit";
@@ -1063,12 +1147,12 @@
   });
 
   function cancelAllEdits(){
-    cEditId=oEditId=sEditId=jEditId=null; sEditKind=null;
+    cEditId=oEditId=sEditId=jEditId=null; sEditKind=null; if(typeof resetTakaExpForm==="function") resetTakaExpForm();
     $("cSubmit").textContent="গ্রাহকের হিসাব যোগ করুন";
     $("oSubmit").textContent="পাঠানোর হিসাব যোগ করুন";
     $("sSubmit").textContent="যোগ করুন";
     $("jSubmit").textContent="জমা যোগ করুন";
-    ["cCancel","oCancel","sCancel","jCancel"].forEach(function(id){ $(id).className="cancel-edit"; });
+    ["cCancel","oCancel","sCancel","jCancel","teCancel"].forEach(function(id){ $(id).className="cancel-edit"; });
   }
 
   $("accountForm").addEventListener("submit",function(e){
@@ -1359,11 +1443,12 @@
     var td=todayStr();
     var tCust=m.customers.filter(function(x){return x.date===td;});
     var tPaid=tCust.reduce(function(s2,x){return s2+num(x.taka);},0);
-    var tExp=m.expense.filter(function(x){return x.date===td;}).reduce(function(s2,x){return s2+(x.currency==="riyal"?num(x.amount)*conv:num(x.amount));},0);
+    var tExp=todayExpense();
     $("todayCards").innerHTML=
       '<div class="hcard"><div class="lbl">আজ গ্রাহক</div><div class="val">'+tCust.length+' জন</div></div>'+
       '<div class="hcard"><div class="lbl">আজ পাঠিয়েছি</div><div class="val">'+fmtTaka(tPaid)+'</div></div>'+
-      '<div class="hcard"><div class="lbl">আজ খরচ</div><div class="val">'+fmtTaka(Math.round(tExp))+'</div></div>'+
+      '<div class="hcard"><div class="lbl">আজ রিয়াল খরচ</div><div class="val">'+fmt(tExp.riyal)+' রিয়াল</div></div>'+
+      '<div class="hcard"><div class="lbl">আজ টাকা খরচ</div><div class="val">'+fmtTaka(tExp.taka)+'</div></div>'+
       '<div class="hcard"><div class="lbl">মোট বাকি</div><div class="val">'+fmt(c.baki)+' রিয়াল</div></div>';
     $("homeMonthSummary").innerHTML='<div class="sum-row"><span class="k">বেতন</span><span class="v mint">'+fmtTaka(c.salary.taka)+'</span></div>'+
       '<div class="sum-row"><span class="k">আমার ব্যাংকে আছে</span><span class="v">'+fmtTaka(takaTotalAtMonthEnd())+'</span></div>'+
@@ -1372,7 +1457,11 @@
       '<div class="sum-row"><span class="k">আমার নিজের টাকা জমা</span><span class="v sky">'+fmtTaka(c.myReceived)+'</span></div>'+
       '<div class="sum-row"><span class="k">প্রণোদনা</span><span class="v mint">'+fmtTaka(c.totalIncentive)+'</span></div>'+
       '<div class="sum-row"><span class="k">লাভ</span><span class="v '+(c.profit<0?"peach":"mint")+'">'+fmtTaka(c.profit)+'</span></div>'+
-      '<div class="sum-row"><span class="k">খরচ</span><span class="v peach">'+fmtTaka(c.expense.taka)+'</span></div>';
+      '<div class="sum-row"><span class="k">রিয়াল খরচ</span><span class="v peach">'+fmt(c.expBideshe)+' রিয়াল</span></div>'+
+      '<div class="sum-row"><span class="k">টাকা খরচ</span><span class="v peach">'+fmtTaka(c.expDeshe)+'</span></div>'+
+      '<div class="sum-row"><span class="k">মোট খরচ</span><span class="v peach">'+fmtTaka(c.expense.taka)+'</span></div>'+
+      '<div class="sum-row"><span class="k">বেতন থেকে অবশিষ্ট</span><span class="v '+(c.left<0?"peach":"sky")+'">'+fmtTaka(c.left)+'</span></div>'+
+      '<div class="sum-row"><span class="k">খরচ বেতনের</span><span class="v '+((c.expPct>80||c.left<0)?"peach":"mint")+'">'+c.expPct+'%</span></div>';
     var topMap={};
     m.customers.forEach(function(x){var kk=normName(x.name); if(!topMap[kk])topMap[kk]={name:x.name||"গ্রাহক",riyal:0,taka:0}; topMap[kk].riyal+=num(x.riyal); topMap[kk].taka+=num(x.taka);});
     var topList=Object.keys(topMap).map(function(kk){return topMap[kk];}).sort(function(a,b){return b.riyal-a.riyal;}).slice(0,5);
@@ -1381,9 +1470,11 @@
     $("profitGraph").innerHTML=
       '<div class="g-row"><span>লাভ</span><div class="g-bar"><div class="g-fill" style="width:'+Math.round(Math.abs(c.profit)/gMax*100)+'%;background:var(--mint)"></div></div><b>'+fmtTaka(c.profit)+'</b></div>'+
       '<div class="g-row"><span>খরচ</span><div class="g-bar"><div class="g-fill" style="width:'+Math.round(c.expense.taka/gMax*100)+'%;background:var(--peach)"></div></div><b>'+fmtTaka(c.expense.taka)+'</b></div>';
+    $("expSplit").style.gridTemplateColumns="1fr 1fr 1fr";
     $("expSplit").innerHTML=
       '<div class="mini"><div class="lbl">গ্রাহকদের খরচ</div><div class="val peach">'+fmtTaka(c.paid)+'</div><div class="sub">গ্রাহকদের দিয়েছি</div></div>'+
-      '<div class="mini"><div class="lbl">নিজের খরচ</div><div class="val peach">'+fmtTaka(c.expense.taka)+'</div><div class="sub">দেশে + বিদেশে</div></div>';
+      '<div class="mini"><div class="lbl">রিয়াল খরচ</div><div class="val peach">'+fmt(c.expBideshe)+' রিয়াল</div></div>'+
+      '<div class="mini"><div class="lbl">টাকা খরচ</div><div class="val peach">'+fmtTaka(c.expDeshe)+'</div></div>';
     var cHtml="";
     var cq=($("cSearch").value||"").trim().toLowerCase();
     var custFiltered=m.customers.filter(function(x){return inPeriod(x.date,custPeriod)&&(!cq||String(x.name||"").toLowerCase().indexOf(cq)>=0);});
@@ -1449,18 +1540,18 @@
 
     var seItems=[];
     m.salary.forEach(function(x){ seItems.push({kind:"salary",x:x}); });
-    m.expense.forEach(function(x){ seItems.push({kind:"expense",x:x}); });
+    m.expense.forEach(function(x){ if(x.currency==="riyal") seItems.push({kind:"expense",x:x}); });
     seItems.sort(function(a,b){ if(a.kind!==b.kind) return a.kind==="expense"?-1:1; return String(b.x.date||"").localeCompare(String(a.x.date||"")); });
     var seHead="";
     var sHtml="";
     seItems.forEach(function(it){
       var x=it.x,isSal=it.kind==="salary";
-      var head=isSal?"বেতন":"নিজের খরচ"; if(head!==seHead){seHead=head; sHtml+='<div class="sec-head '+(isSal?"paid":"due")+'">'+head+'</div>';}
+      var head=isSal?"বেতন":"রিয়াল খরচ"; if(head!==seHead){seHead=head; sHtml+='<div class="sec-head '+(isSal?"paid":"due")+'">'+head+'</div>';}
       var amtTxt=x.currency==="riyal"?fmt(x.amount)+" রিয়াল":fmtTaka(x.amount);
       var takaTxt=x.currency==="riyal"?" ≈ "+fmtTaka(Math.round(num(x.amount)*conv*(isSal?1.025:1))):"";
-      var place=isSal?"":(x.currency==="riyal"?" · বিদেশে":" · দেশে");
+      var place=isSal?"":(" · "+esc(x.cat||"অন্যান্য"));
       sHtml+='<div class="entry"><div class="main">'+
-        '<div class="name">'+(isSal?"বেতন":"খরচ")+(x.desc?" — "+esc(x.desc):"")+'</div>'+
+        '<div class="name">'+(isSal?"বেতন":"রিয়াল খরচ")+(x.desc?" — "+esc(x.desc):"")+'</div>'+
         '<div class="meta">'+fmtDate(x.date)+place+takaTxt+'</div></div>'+
         '<div class="amt"><div class="a1" style="color:'+(isSal?"var(--mint)":"var(--peach)")+'">'+(isSal?"+":"−")+amtTxt+'</div></div>'+
         entryButtons(it.kind,x.id)+'</div>';
@@ -1469,11 +1560,31 @@
     m.expense.forEach(function(x){ if(x.currency==="riyal") expBidesheR+=num(x.amount); else expDeshe+=num(x.amount); });
     $("sSummary").innerHTML=
       '<div class="mini"><div class="lbl">মোট বেতন</div><div class="val mint">'+fmtTaka(c.salary.taka)+'</div>'+(c.salary.riyal?'<div class="sub">'+fmt(c.salary.riyal)+' রিয়াল</div>':'')+'</div>'+
-      '<div class="mini"><div class="lbl">দেশে খরচ</div><div class="val peach">'+fmtTaka(expDeshe)+'</div></div>'+
-      '<div class="mini"><div class="lbl">বিদেশে খরচ</div><div class="val peach">'+fmt(expBidesheR)+' রিয়াল</div><div class="sub">≈ '+fmtTaka(Math.round(expBidesheR*conv))+'</div></div>'+
-      '<div class="mini"><div class="lbl">মোট খরচ</div><div class="val peach">'+fmtTaka(c.expense.taka)+'</div></div>'+
+      '<div class="mini"><div class="lbl">রিয়াল খরচ</div><div class="val peach">'+fmt(expBidesheR)+' রিয়াল</div><div class="sub">≈ '+fmtTaka(Math.round(expBidesheR*conv))+'</div></div>'+
+      '<div class="mini"><div class="lbl">আজ রিয়াল খরচ</div><div class="val peach">'+fmt(tExp.riyal)+' রিয়াল</div></div>'+
+      '<div class="mini"><div class="lbl">মোট খরচ</div><div class="val peach">'+fmtTaka(c.expense.taka)+'</div><div class="sub">রিয়াল + টাকা খরচ</div></div>'+
+      '<div class="mini"><div class="lbl">খরচ বেতনের</div><div class="val '+((c.expPct>80||left<0)?"peach":"mint")+'">'+c.expPct+'%</div><div class="sub">বাকি '+c.leftPct+'%</div></div>'+
       '<div class="mini"><div class="lbl">বেতন থেকে অবশিষ্ট</div><div class="val '+(left<0?"peach":"sky")+'">'+fmtTaka(left)+'</div></div>';
-    $("sList").innerHTML=sHtml||'<div class="empty">এই মাসে বেতন বা খরচের হিসাব নেই।</div>';
+    $("sCatSummary").innerHTML=catSummaryHtml(c,"riyal");
+    $("sList").innerHTML=sHtml||'<div class="empty">এই মাসে বেতন বা রিয়াল খরচের হিসাব নেই।</div>';
+    var teItems=m.expense.filter(function(x){return x.currency!=="riyal";})
+      .slice().sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""));});
+    $("teList").innerHTML=teItems.length?teItems.map(function(x){
+      return '<div class="entry"><div class="main">'+
+        '<div class="name">টাকা খরচ'+(x.desc?" — "+esc(x.desc):"")+'</div>'+
+        '<div class="meta">'+fmtDate(x.date)+' · '+esc(x.cat||"অন্যান্য")+'</div></div>'+
+        '<div class="amt"><div class="a1" style="color:var(--peach)">−'+fmtTaka(x.amount)+'</div></div>'+
+        entryButtons("expense",x.id)+'</div>';
+    }).join(""):'<div class="empty">এই মাসে টাকার খরচ নেই।</div>';
+    $("teSummary").innerHTML=
+      '<div class="mini"><div class="lbl">টাকা খরচ</div><div class="val peach">'+fmtTaka(expDeshe)+'</div></div>'+
+      '<div class="mini"><div class="lbl">আজ টাকা খরচ</div><div class="val peach">'+fmtTaka(tExp.taka)+'</div></div>'+
+      '<div class="mini"><div class="lbl">মোট খরচ</div><div class="val peach">'+fmtTaka(c.expense.taka)+'</div><div class="sub">রিয়াল + টাকা খরচ</div></div>'+
+      '<div class="mini"><div class="lbl">খরচ বেতনের</div><div class="val '+((c.expPct>80||left<0)?"peach":"mint")+'">'+c.expPct+'%</div><div class="sub">বাকি '+c.leftPct+'%</div></div>'+
+      '<div class="mini"><div class="lbl">বেতন থেকে অবশিষ্ট</div><div class="val '+(left<0?"peach":"sky")+'">'+fmtTaka(left)+'</div></div>';
+    $("teCatSummary").innerHTML=catSummaryHtml(c,"taka");
+    $("teTotal").textContent=fmtTaka(left);
+    $("teTotal").style.color=left<0?"var(--peach)":"var(--mint)";
     $("sTotal").textContent=fmtTaka(left);
     $("sTotal").style.color=left<0?"var(--peach)":"var(--mint)";
 
@@ -1579,8 +1690,11 @@
       ["প্রণোদনা",fmtTaka(c.totalIncentive),"mint"],
       ["কাস্টমারকে পাঠাইছি",fmtTaka(c.paid),"peach"],
       ["মোট বেতন",fmtTaka(c.salary.taka),"mint"],
-      ["দেশে খরচ",fmtTaka(c.expDeshe),"peach"],
-      ["বিদেশে খরচ",fmt(c.expBideshe)+" রিয়াল","peach"],
+      ["রিয়াল খরচ",fmt(c.expBideshe)+" রিয়াল","peach"],
+      ["টাকা খরচ",fmtTaka(c.expDeshe),"peach"],
+      ["মোট খরচ",fmtTaka(c.expense.taka),"peach"],
+      ["বেতন থেকে অবশিষ্ট",fmtTaka(c.left),c.left<0?"peach":"sky"],
+      ["খরচ বেতনের",c.expPct+"%",(c.expPct>80||c.left<0)?"peach":"mint"],
       ["মোট লাভ",fmtTaka(c.profit),c.profit<0?"peach":"mint"],
       ["আমার ব্যাংকে আছে",fmtTaka(bdLeft),""],
       ["সৌদিতে রিয়াল থাকল",fmt(c.saudiRiyal)+" রিয়াল","sky"]
@@ -1653,11 +1767,25 @@
         $("oSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("oCancel").className="cancel-edit show";
         ownPreview();
         $("sec-r-own").scrollIntoView({behavior:"smooth"});
+      }else if(kind==="expense"&&item.currency!=="riyal"){
+        teEditId=id;
+        $("teDate").value=item.date; $("teDesc").value=item.desc||"";
+        $("teAmount").value=item.amount; $("teCat").value=item.cat||"অন্যান্য";
+        $("teSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("teCancel").className="cancel-edit show";
+        showView("view-taka");
+        document.querySelectorAll("#tTabs a").forEach(function(a){
+          var t2=a.getAttribute("data-tsec");
+          if($(t2)) $(t2).classList.toggle("page-active",t2==="sec-t-expense");
+          a.classList.toggle("page-on",t2==="sec-t-expense");
+        });
+        $("sec-t-expense").scrollIntoView({behavior:"smooth"});
       }else if(kind==="salary"||kind==="expense"){
         sEditId=id; sEditKind=kind;
         $("sKind").value=kind; $("sDate").value=item.date;
         $("sDesc").value=item.desc||""; $("sAmount").value=item.amount;
         $("sCurrency").value=item.currency||"riyal";
+        $("sCat").value=item.cat||"অন্যান্য";
+        syncSalaryForm();
         $("sSubmit").textContent="সংশোধন করে সংরক্ষণ করুন"; $("sCancel").className="cancel-edit show";
         $("sec-r-salary").scrollIntoView({behavior:"smooth"});
       }else if(kind==="baki"){
@@ -1823,7 +1951,11 @@
       ["প্রণোদনা",fmtTaka(c.totalIncentive)],
       ["কাস্টমারকে পাঠাইছি",fmtTaka(c.paid)],
       ["মোট বেতন",fmtTaka(c.salary.taka)],
-      ["নিজের খরচ",fmtTaka(c.expense.taka)],
+      ["রিয়াল খরচ",fmt(c.expBideshe)+" রিয়াল"],
+      ["টাকা খরচ",fmtTaka(c.expDeshe)],
+      ["মোট খরচ",fmtTaka(c.expense.taka)],
+      ["বেতন থেকে অবশিষ্ট",fmtTaka(c.left)],
+      ["খরচ বেতনের",c.expPct+"%"],
       ["মোট লাভ",fmtTaka(c.profit)],
       ["মোট বাকি",fmt(c.baki)+" রিয়াল"],
       ["আমার ব্যাংকে আছে",fmtTaka(takaTotalAtMonthEnd())],
@@ -1883,7 +2015,7 @@
   $("lDate").value=todayStr();
   syncTypeBtns();
   syncMonthUI();
-  resetCustomerForm(); resetOwnForm(); resetSalaryForm(); resetJomaForm();
+  resetCustomerForm(); resetOwnForm(); resetSalaryForm(); resetJomaForm(); resetTakaExpForm();
   render();
 })();
 </script>
